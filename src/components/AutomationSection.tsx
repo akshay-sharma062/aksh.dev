@@ -27,7 +27,7 @@ const AUTOMATIONS: AutomationSystem[] = [
     subtitle: '13 Client Accounts · Isolated Daily Reporting',
     description:
       'Automated daily reporting across multiple client Meta Ads accounts, with client-wise isolation and structured reporting.',
-    accent: '#C7F36B',
+    accent: '#FF4D1C',
     nodes: [
       {
         label: 'Meta Ads API',
@@ -58,7 +58,7 @@ const AUTOMATIONS: AutomationSystem[] = [
     subtitle: '20 Client Accounts · Threshold Alert Engine',
     description:
       'Automated prepaid balance monitoring with configurable warning and critical thresholds and email notifications.',
-    accent: '#8B5CF6',
+    accent: '#FF6A32',
     nodes: [
       {
         label: 'Client Accounts',
@@ -94,7 +94,7 @@ const AUTOMATIONS: AutomationSystem[] = [
     subtitle: 'Zero-Touch Participant Processing',
     description:
       'An automated pipeline that processes participant information and generates and delivers personalized certificates.',
-    accent: '#C7F36B',
+    accent: '#FF4D1C',
     nodes: [
       {
         label: 'Google Forms',
@@ -130,7 +130,7 @@ const AUTOMATIONS: AutomationSystem[] = [
     subtitle: 'Real-Time Webhook Validation & Follow-Up',
     description:
       'Automated lead capture, validation, and personalized email delivery.',
-    accent: '#8B5CF6',
+    accent: '#FF6A32',
     nodes: [
       {
         label: 'Flexi Leads',
@@ -171,7 +171,7 @@ export const AutomationSection = () => {
       style={{
         padding: '9vw 4vw',
         background:
-          'radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.14), transparent 45%), radial-gradient(circle at 15% 80%, rgba(199, 243, 107, 0.08), transparent 42%), #05070C',
+          'radial-gradient(circle at 80% 20%, var(--glow-a), transparent 45%), radial-gradient(circle at 15% 80%, var(--glow-b), transparent 42%), var(--bg-elevated)',
         color: 'var(--ice)',
         position: 'relative',
         borderBottom: '1px solid var(--line)',
@@ -347,7 +347,7 @@ export const AutomationSection = () => {
               style={{
                 padding: '16px 14px',
                 borderRadius: 14,
-                background: 'rgba(8, 11, 18, 0.78)',
+                background: 'var(--bg)',
                 border: '1px solid var(--line)',
                 position: 'relative',
               }}
@@ -433,7 +433,7 @@ export const AutomationSection = () => {
                 borderRadius: 24,
                 padding: '32px',
                 border: `1px solid ${selected.accent}55`,
-                background: '#0B0F1A',
+                background: 'var(--card-bg)',
                 boxShadow: '0 40px 100px rgba(0,0,0,0.75)',
               }}
             >
@@ -475,7 +475,7 @@ export const AutomationSection = () => {
                   marginTop: 28,
                   padding: 20,
                   borderRadius: 16,
-                  background: '#070A11',
+                  background: 'var(--bg-elevated)',
                   border: '1px solid var(--line)',
                   display: 'flex',
                   flexWrap: 'wrap',

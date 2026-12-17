@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Mail, MapPin, Send } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { contactInfo } from '@/data/contact';
 
 const ContactCanvas3D = dynamic(
@@ -43,7 +43,7 @@ export const ContactForm = () => {
       setMessage('');
     } catch {
       setStatus('error');
-      setErrorMsg('Could not send message right now. Please email directly.');
+      setErrorMsg('Could not send message right now. Please email or call directly.');
     }
   };
 
@@ -53,7 +53,7 @@ export const ContactForm = () => {
       style={{
         padding: '9vw 4vw',
         background:
-          'radial-gradient(circle at 82% 35%, rgba(139, 92, 246, 0.16), transparent 45%), radial-gradient(circle at 18% 75%, rgba(199, 243, 107, 0.08), transparent 42%), var(--bg-elevated)',
+          'radial-gradient(circle at 82% 35%, var(--glow-a), transparent 45%), radial-gradient(circle at 18% 75%, var(--glow-b), transparent 42%), var(--bg-elevated)',
         color: 'var(--ice)',
         position: 'relative',
         overflow: 'hidden',
@@ -68,12 +68,11 @@ export const ContactForm = () => {
           alignItems: 'center',
         }}
       >
-        {/* Left: Headline, Direct Links & Interactive Form */}
         <div>
           <div
             style={{
               font: '500 10px var(--mono)',
-              color: 'var(--lime)',
+              color: 'var(--accent)',
               textTransform: 'uppercase',
               letterSpacing: '0.16em',
               marginBottom: 16,
@@ -92,26 +91,61 @@ export const ContactForm = () => {
           >
             Have an Idea?
             <br />
-            <span style={{ color: 'var(--lime)' }}>Let&apos;s Make It Real.</span>
+            <span style={{ color: 'var(--accent)' }}>Let&apos;s Make It Real.</span>
           </h2>
 
           <p style={{ fontSize: 15.5, lineHeight: 1.7, color: 'var(--slate)', maxWidth: 540, margin: '0 0 28px' }}>
             Open to exciting projects, freelance collaborations, and full-time opportunities.
           </p>
 
-          {/* Direct Channels */}
+          {/* Direct Channels including Official Phone & WhatsApp */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 30 }}>
+            <a
+              href={contactInfo.phoneHref}
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '10px 15px',
+                borderRadius: 999,
+                font: '500 10px var(--mono)',
+                color: 'var(--ice)',
+                letterSpacing: '0.06em',
+              }}
+            >
+              <Phone size={13} color="var(--accent)" />
+              {contactInfo.phone}
+            </a>
+
+            <a
+              href={`mailto:${contactInfo.email}`}
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '10px 15px',
+                borderRadius: 999,
+                font: '500 10px var(--mono)',
+                color: 'var(--ice)',
+                letterSpacing: '0.06em',
+              }}
+            >
+              <Mail size={13} color="var(--accent)" />
+              {contactInfo.email}
+            </a>
+
             {[
-              { label: contactInfo.email, href: `mailto:${contactInfo.email}`, icon: Mail },
+              { label: 'WhatsApp', href: contactInfo.whatsapp },
               { label: 'LinkedIn', href: contactInfo.linkedIn },
               { label: 'GitHub', href: contactInfo.github },
-              { label: 'WhatsApp', href: contactInfo.whatsapp },
             ].map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                target={item.href.startsWith('mailto:') ? undefined : '_blank'}
-                rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="glass-panel"
                 style={{
                   display: 'inline-flex',
@@ -125,7 +159,7 @@ export const ContactForm = () => {
                 }}
               >
                 {item.label}
-                <ArrowUpRight size={13} color="#C7F36B" />
+                <ArrowUpRight size={13} color="var(--accent)" />
               </a>
             ))}
 
@@ -141,12 +175,11 @@ export const ContactForm = () => {
                 color: 'var(--slate)',
               }}
             >
-              <MapPin size={13} color="#8B5CF6" />
+              <MapPin size={13} color="var(--accent2)" />
               Jaipur, India
             </span>
           </div>
 
-          {/* Interactive Contact Form */}
           <form
             onSubmit={handleSubmit}
             className="glass-panel"
@@ -170,7 +203,7 @@ export const ContactForm = () => {
                   padding: '13px 16px',
                   borderRadius: 12,
                   border: '1px solid var(--line)',
-                  background: 'rgba(8,11,18,0.75)',
+                  background: 'var(--bg)',
                   color: 'var(--ice)',
                   fontSize: 13.5,
                   outline: 'none',
@@ -187,7 +220,7 @@ export const ContactForm = () => {
                   padding: '13px 16px',
                   borderRadius: 12,
                   border: '1px solid var(--line)',
-                  background: 'rgba(8,11,18,0.75)',
+                  background: 'var(--bg)',
                   color: 'var(--ice)',
                   fontSize: 13.5,
                   outline: 'none',
@@ -206,7 +239,7 @@ export const ContactForm = () => {
                 padding: '13px 16px',
                 borderRadius: 12,
                 border: '1px solid var(--line)',
-                background: 'rgba(8,11,18,0.75)',
+                background: 'var(--bg)',
                 color: 'var(--ice)',
                 fontSize: 13.5,
                 resize: 'vertical',
@@ -214,20 +247,10 @@ export const ContactForm = () => {
               }}
             />
 
-            {status === 'error' && (
-              <div style={{ fontSize: 12.5, color: '#fb7185' }}>{errorMsg}</div>
-            )}
+            {status === 'error' && <div style={{ fontSize: 12.5, color: '#ef4444' }}>{errorMsg}</div>}
 
             {status === 'sent' && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 13,
-                  color: 'var(--lime)',
-                }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--accent)' }}>
                 <CheckCircle2 size={16} />
                 Message received! I&apos;ll get back to you shortly.
               </div>
@@ -245,14 +268,14 @@ export const ContactForm = () => {
                 padding: '15px 24px',
                 borderRadius: 999,
                 border: 'none',
-                background: 'var(--lime)',
-                color: '#080B12',
+                background: 'var(--accent)',
+                color: '#FFFFFF',
                 font: '600 11px var(--mono)',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 cursor: 'pointer',
                 width: 'fit-content',
-                boxShadow: '0 12px 30px rgba(199,243,107,0.22)',
+                boxShadow: '0 12px 30px rgba(255, 77, 28, 0.28)',
               }}
             >
               <Send size={14} />
@@ -261,14 +284,18 @@ export const ContactForm = () => {
           </form>
         </div>
 
-        {/* Right: 3D Centerpiece */}
-        <div
-          className="contact-3d-wrap"
-          style={{
-            height: 440,
-            position: 'relative',
-          }}
-        >
+        <div className="contact-3d-wrap" style={{ height: 440, position: 'relative' }}>
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: '14%',
+              borderRadius: '50%',
+              border: '1px solid rgba(255, 77, 28, 0.25)',
+              boxShadow: '0 0 70px rgba(255, 77, 28, 0.14)',
+              pointerEvents: 'none',
+            }}
+          />
           <ContactCanvas3D />
         </div>
       </div>

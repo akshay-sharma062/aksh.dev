@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sun, Moon } from 'lucide-react';
 import { prefersReducedMotion } from '@/lib/motion';
+import { BrandLogo } from '@/components/BrandLogo';
+import { useTheme } from '@/components/ThemeProvider';
 
 const NAV_LINKS = [
   { href: '#top', label: 'Home' },
@@ -19,6 +21,7 @@ export const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState('#top');
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -26,7 +29,6 @@ export const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Track active section
   useEffect(() => {
     const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(Boolean) as Element[];
     if (!sections.length) return;
@@ -34,9 +36,7 @@ export const Navbar = () => {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveHref(`#${entry.target.id}`);
-          }
+          if (entry.isIntersecting) setActiveHref(`#${entry.target.id}`);
         });
       },
       { rootMargin: '-40% 0px -50% 0px' }
@@ -46,7 +46,6 @@ export const Navbar = () => {
     return () => io.disconnect();
   }, []);
 
-  // Magnetic buttons
   useEffect(() => {
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     if (coarse || prefersReducedMotion()) return;
@@ -91,48 +90,22 @@ export const Navbar = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: scrolled ? '0 24px' : '0 4vw',
+          padding: scrolled ? '0 22px' : '0 4vw',
           borderRadius: scrolled ? 999 : 0,
-          border: scrolled ? '1px solid rgba(240,243,248,0.14)' : '1px solid transparent',
-          borderBottom: scrolled ? '1px solid rgba(240,243,248,0.14)' : '1px solid var(--line)',
-          background: scrolled ? 'rgba(8, 11, 18, 0.82)' : 'rgba(8, 11, 18, 0.45)',
+          border: scrolled ? '1px solid var(--line)' : '1px solid transparent',
+          borderBottom: '1px solid var(--line)',
+          background: scrolled ? 'var(--nav-bg)' : 'var(--nav-bg-top)',
           backdropFilter: 'blur(18px)',
           WebkitBackdropFilter: 'blur(18px)',
-          boxShadow: scrolled ? '0 20px 50px rgba(0, 0, 0, 0.45)' : 'none',
+          boxShadow: scrolled ? 'var(--shadow-card)' : 'none',
           transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        {/* Logo */}
-        <a
-          href="#top"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            font: '700 18px var(--serif)',
-            letterSpacing: '-0.05em',
-            color: 'var(--ice)',
-          }}
-        >
-          <span>
-            AK<span style={{ color: 'var(--lime)' }}>.</span>
-          </span>
-          <span
-            className="nav-brand-sub"
-            style={{
-              font: '500 9px var(--mono)',
-              letterSpacing: '0.16em',
-              color: 'var(--slate)',
-              paddingLeft: 10,
-              borderLeft: '1px solid var(--line)',
-            }}
-          >
-            AKSH.DEV
-          </span>
+        <a href="#top" aria-label="AKSH.DEV Home">
+          <BrandLogo size={36} showText />
         </a>
 
-        {/* Desktop Links */}
-        <nav className="desktop-nav" aria-label="Primary Navigation" style={{ display: 'flex', gap: 6 }}>
+        <nav className="desktop-nav" aria-label="Primary Navigation" style={{ display: 'flex', gap: 4 }}>
           {NAV_LINKS.map((link) => {
             const active = activeHref === link.href;
             return (
@@ -145,8 +118,8 @@ export const Navbar = () => {
                   font: '500 10px var(--mono)',
                   letterSpacing: '0.11em',
                   textTransform: 'uppercase',
-                  color: active ? '#080B12' : 'var(--slate)',
-                  background: active ? 'var(--lime)' : 'transparent',
+                  color: active ? '#FFFFFF' : 'var(--slate)',
+                  background: active ? 'var(--accent)' : 'transparent',
                   transition: 'color 0.25s, background 0.25s',
                 }}
               >
@@ -156,8 +129,29 @@ export const Navbar = () => {
           })}
         </nav>
 
-        {/* Right CTA + Mobile Toggle */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* Dark / Light Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: '50%',
+              border: '1px solid var(--line)',
+              background: 'var(--card-bg)',
+              color: 'var(--ice)',
+              display: 'grid',
+              placeItems: 'center',
+              cursor: 'pointer',
+              transition: 'border-color 0.25s, transform 0.25s',
+            }}
+          >
+            {theme === 'dark' ? <Sun size={16} color="#FF6A32" /> : <Moon size={16} color="#E9471B" />}
+          </button>
+
           <a
             href="#contact"
             className="magnetic nav-cta"
@@ -167,9 +161,9 @@ export const Navbar = () => {
               gap: 6,
               padding: '10px 16px',
               borderRadius: 999,
-              border: '1px solid rgba(199,243,107,0.45)',
-              background: 'rgba(199,243,107,0.1)',
-              color: 'var(--lime)',
+              border: '1px solid var(--accent)',
+              background: 'rgba(255, 77, 28, 0.12)',
+              color: 'var(--accent)',
               font: '500 10px var(--mono)',
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
@@ -192,7 +186,7 @@ export const Navbar = () => {
               height: 40,
               borderRadius: '50%',
               border: '1px solid var(--line)',
-              background: 'rgba(14,19,32,0.8)',
+              background: 'var(--card-bg)',
               color: 'var(--ice)',
               cursor: 'pointer',
             }}
@@ -202,7 +196,6 @@ export const Navbar = () => {
         </div>
       </header>
 
-      {/* Fullscreen Animated Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -214,7 +207,7 @@ export const Navbar = () => {
               position: 'fixed',
               inset: 0,
               zIndex: 7999,
-              background: 'rgba(8, 11, 18, 0.97)',
+              background: 'var(--bg)',
               backdropFilter: 'blur(24px)',
               display: 'flex',
               flexDirection: 'column',
@@ -235,7 +228,7 @@ export const Navbar = () => {
                   font: '700 clamp(2rem, 8vw, 3.2rem)/1.1 var(--serif)',
                   letterSpacing: '-0.05em',
                   textTransform: 'uppercase',
-                  color: activeHref === link.href ? 'var(--lime)' : 'var(--ice)',
+                  color: activeHref === link.href ? 'var(--accent)' : 'var(--ice)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -244,9 +237,7 @@ export const Navbar = () => {
                 }}
               >
                 <span>{link.label}</span>
-                <span style={{ font: '10px var(--mono)', color: 'var(--slate)' }}>
-                  0{i + 1}
-                </span>
+                <span style={{ font: '10px var(--mono)', color: 'var(--slate)' }}>0{i + 1}</span>
               </motion.a>
             ))}
           </motion.div>
@@ -254,12 +245,12 @@ export const Navbar = () => {
       </AnimatePresence>
 
       <style>{`
-        @media (max-width: 1024px) {
+        @media (max-width: 1080px) {
           .desktop-nav { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
         }
         @media (max-width: 560px) {
-          .nav-brand-sub, .nav-cta { display: none !important; }
+          .nav-cta { display: none !important; }
         }
       `}</style>
     </>

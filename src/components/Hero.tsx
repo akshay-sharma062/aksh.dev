@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { prefersReducedMotion } from '@/lib/motion';
+import { BrandLogo } from '@/components/BrandLogo';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
@@ -22,10 +23,10 @@ const SPECIALIZATIONS = [
 ];
 
 const ORBIT_LABELS = [
-  { text: 'THREE.JS / WEBGL', top: '12%', left: '6%', accent: 'var(--lime)' },
-  { text: 'NEXT.JS 16', top: '18%', right: '6%', accent: 'var(--violet)' },
-  { text: 'GSAP SCROLLTRIGGER', bottom: '22%', left: '2%', accent: 'var(--violet)' },
-  { text: 'SHOPIFY LIQUID', bottom: '14%', right: '10%', accent: 'var(--lime)' },
+  { text: 'THREE.JS / WEBGL', top: '12%', left: '6%', accent: 'var(--accent)' },
+  { text: 'NEXT.JS 16', top: '18%', right: '6%', accent: 'var(--accent2)' },
+  { text: 'GSAP SCROLLTRIGGER', bottom: '22%', left: '2%', accent: 'var(--accent2)' },
+  { text: 'SHOPIFY LIQUID', bottom: '14%', right: '10%', accent: 'var(--accent)' },
   { text: 'AUTOMATION LAB', top: '52%', right: '2%', accent: 'var(--ice)' },
 ];
 
@@ -58,7 +59,6 @@ export const Hero = () => {
         .from('.hero-cta-row', { y: 20, opacity: 0, duration: 0.6 }, '-=0.35')
         .from('.hero-3d-wrap', { scale: 0.84, opacity: 0, duration: 1.1 }, '-=0.95');
 
-      // Depth scroll parallax
       gsap.to('.hero-content-col', {
         y: -70,
         opacity: 0.45,
@@ -103,10 +103,9 @@ export const Hero = () => {
         overflow: 'hidden',
         borderBottom: '1px solid var(--line)',
         background:
-          'radial-gradient(circle at 75% 32%, rgba(139, 92, 246, 0.16), transparent 46%), radial-gradient(circle at 22% 72%, rgba(199, 243, 107, 0.08), transparent 42%), var(--bg)',
+          'radial-gradient(circle at 75% 32%, var(--glow-a), transparent 46%), radial-gradient(circle at 22% 72%, var(--glow-b), transparent 42%), var(--bg)',
       }}
     >
-      {/* Drifting subtle architectural grid */}
       <div
         aria-hidden="true"
         className="anim-grid-drift"
@@ -114,8 +113,9 @@ export const Hero = () => {
           position: 'absolute',
           inset: 0,
           backgroundImage:
-            'linear-gradient(rgba(240,243,248,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(240,243,248,0.04) 1px, transparent 1px)',
+            'linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)',
           backgroundSize: '84px 84px',
+          opacity: 0.55,
           maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
           WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
           pointerEvents: 'none',
@@ -134,79 +134,58 @@ export const Hero = () => {
           alignItems: 'center',
         }}
       >
-        {/* Left Copy Column */}
         <div className="hero-content-col" style={{ perspective: 900 }}>
           <div
             className="hero-badge"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 10,
-              padding: '8px 14px',
+              gap: 12,
+              padding: '7px 14px 7px 8px',
               borderRadius: 999,
-              border: '1px solid rgba(199, 243, 107, 0.28)',
-              background: 'rgba(199, 243, 107, 0.07)',
+              border: '1px solid var(--line)',
+              background: 'var(--glass)',
               font: '500 10px var(--mono)',
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: 'var(--lime)',
-              marginBottom: 26,
+              color: 'var(--ice)',
+              marginBottom: 24,
             }}
           >
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                background: 'var(--lime)',
-                animation: 'statusPulse 2.2s ease-in-out infinite',
-              }}
-            />
-            AKSH.DEV · JAIPUR, INDIA
+            <BrandLogo size={26} showText={false} />
+            <span>AKSH.DEV · JAIPUR, INDIA</span>
           </div>
 
           <h1
             style={{
-              font: '700 clamp(3.6rem, 7.6vw, 7.4rem)/0.86 var(--serif)',
+              font: '700 clamp(3.3rem, 7.2vw, 6.8rem)/0.88 var(--serif)',
               letterSpacing: '-0.06em',
               textTransform: 'uppercase',
-              margin: '0 0 22px',
+              margin: '0 0 20px',
               color: 'var(--ice)',
             }}
           >
-            <span style={{ display: 'block' }}>{renderChars('AKSHAY')}</span>
-            <span style={{ display: 'block' }}>{renderChars('SHARMA', 'var(--lime)')}</span>
+            <span style={{ display: 'block' }}>{renderChars('BUILDING')}</span>
+            <span style={{ display: 'block' }}>{renderChars('DIGITAL')}</span>
+            <span style={{ display: 'block' }}>{renderChars('EXPERIENCES.', 'var(--accent)')}</span>
           </h1>
-
-          <h2
-            className="hero-subheadline"
-            style={{
-              font: '600 clamp(1.35rem, 2.3vw, 2.15rem)/1.18 var(--serif)',
-              letterSpacing: '-0.03em',
-              color: 'var(--ice)',
-              margin: '0 0 18px',
-              maxWidth: 680,
-            }}
-          >
-            Building Digital Experiences Beyond Imagination.
-          </h2>
 
           <p
             className="hero-desc"
             style={{
-              maxWidth: 590,
-              fontSize: 15.5,
-              lineHeight: 1.7,
+              maxWidth: 600,
+              fontSize: 16,
+              lineHeight: 1.72,
               color: 'var(--slate)',
-              margin: '0 0 26px',
+              margin: '0 0 24px',
             }}
           >
-            I&apos;m a Full Stack Developer and Automation Engineer crafting immersive web experiences,
-            intelligent workflows, and scalable digital products.
+            I&apos;m <strong style={{ color: 'var(--ice)' }}>Akshay Sharma</strong> — Full Stack
+            Developer, Creative Developer, and Automation Engineer. I build scalable applications,
+            immersive websites, and intelligent digital workflows.
           </p>
 
-          {/* Specializations */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 34, maxWidth: 640 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 32, maxWidth: 640 }}>
             {SPECIALIZATIONS.map((spec) => (
               <span
                 key={spec}
@@ -215,7 +194,7 @@ export const Hero = () => {
                   padding: '7px 12px',
                   borderRadius: 999,
                   border: '1px solid var(--line)',
-                  background: 'rgba(14, 19, 32, 0.7)',
+                  background: 'var(--card-bg)',
                   font: '400 10px var(--mono)',
                   letterSpacing: '0.08em',
                   color: 'var(--ice)',
@@ -226,7 +205,6 @@ export const Hero = () => {
             ))}
           </div>
 
-          {/* CTAs */}
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
             <a
               href="#work"
@@ -237,12 +215,12 @@ export const Hero = () => {
                 gap: 10,
                 padding: '15px 24px',
                 borderRadius: 999,
-                background: 'var(--lime)',
-                color: '#080B12',
+                background: 'var(--accent)',
+                color: '#FFFFFF',
                 font: '600 11px var(--mono)',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                boxShadow: '0 12px 32px rgba(199, 243, 107, 0.25)',
+                boxShadow: '0 12px 32px rgba(255, 77, 28, 0.3)',
               }}
             >
               Explore My Work
@@ -258,8 +236,8 @@ export const Hero = () => {
                 gap: 10,
                 padding: '15px 24px',
                 borderRadius: 999,
-                border: '1px solid rgba(240, 243, 248, 0.22)',
-                background: 'rgba(14, 19, 32, 0.65)',
+                border: '1px solid var(--line)',
+                background: 'var(--glass)',
                 backdropFilter: 'blur(12px)',
                 color: 'var(--ice)',
                 font: '500 11px var(--mono)',
@@ -267,13 +245,12 @@ export const Hero = () => {
                 textTransform: 'uppercase',
               }}
             >
-              <Sparkles size={14} color="#8B5CF6" />
+              <Sparkles size={14} color="var(--accent)" />
               Let&apos;s Collaborate
             </a>
           </div>
         </div>
 
-        {/* Right 3D Centerpiece Column */}
         <div
           className="hero-3d-wrap"
           style={{
@@ -282,9 +259,21 @@ export const Hero = () => {
             minHeight: 380,
           }}
         >
+          {/* Glowing circular ring motif behind 3D centerpiece */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: '12%',
+              borderRadius: '50%',
+              border: '1px solid rgba(255, 77, 28, 0.25)',
+              boxShadow: '0 0 80px rgba(255, 77, 28, 0.14), inset 0 0 50px rgba(255, 77, 28, 0.08)',
+              pointerEvents: 'none',
+            }}
+          />
+
           <HeroCanvas3D />
 
-          {/* Orbiting Tech Labels */}
           {ORBIT_LABELS.map((item, idx) => (
             <div
               key={item.text}
@@ -322,7 +311,6 @@ export const Hero = () => {
         </div>
       </div>
 
-      {/* Animated Scroll Indicator */}
       <a
         href="#about"
         aria-label="Scroll to About section"
@@ -344,7 +332,7 @@ export const Hero = () => {
           style={{
             width: 36,
             height: 1,
-            background: 'linear-gradient(90deg, var(--lime), transparent)',
+            background: 'linear-gradient(90deg, var(--accent), transparent)',
             display: 'block',
           }}
         />

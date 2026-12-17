@@ -33,8 +33,8 @@ export const Cursor = () => {
         gsap.to(ring, {
           width: 64,
           height: 64,
-          backgroundColor: '#C7F36B',
-          borderColor: '#C7F36B',
+          backgroundColor: '#FF4D1C',
+          borderColor: '#FF4D1C',
           duration: 0.25,
         });
         gsap.to(dot, { opacity: 0, duration: 0.15 });
@@ -46,8 +46,8 @@ export const Cursor = () => {
         gsap.to(ring, {
           width: 54,
           height: 54,
-          backgroundColor: 'rgba(199,243,107,0.1)',
-          borderColor: '#C7F36B',
+          backgroundColor: 'rgba(255, 77, 28, 0.14)',
+          borderColor: '#FF4D1C',
           duration: 0.25,
         });
         gsap.to(dot, { opacity: 1, duration: 0.15 });
@@ -63,7 +63,7 @@ export const Cursor = () => {
           width: 38,
           height: 38,
           backgroundColor: 'transparent',
-          borderColor: 'rgba(240, 243, 248, 0.45)',
+          borderColor: '#FF4D1C',
           duration: 0.25,
         });
         gsap.to(dot, { opacity: 1, duration: 0.15 });

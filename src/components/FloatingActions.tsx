@@ -1,4 +1,5 @@
 'use client';
+import { Phone } from 'lucide-react';
 import { contactInfo } from '@/data/contact';
 
 export const FloatingActions = () => (
@@ -18,7 +19,7 @@ export const FloatingActions = () => (
       href={contactInfo.whatsapp}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WhatsApp Akshay Sharma"
+      aria-label="WhatsApp Akshay Sharma (+91 91161 65942)"
     >
       <svg viewBox="0 0 24 24" fill="none">
         <path
@@ -31,7 +32,21 @@ export const FloatingActions = () => (
           fill="currentColor"
         />
       </svg>
-      <span className="float-label">WhatsApp me</span>
+      <span className="float-label">WhatsApp · {contactInfo.phone}</span>
+    </a>
+
+    <a
+      className="float-btn"
+      href={contactInfo.phoneHref}
+      aria-label="Call Akshay Sharma"
+      style={{
+        background: 'var(--card-bg)',
+        color: 'var(--ice)',
+        border: '1px solid var(--line)',
+      }}
+    >
+      <Phone size={17} color="var(--accent)" />
+      <span className="float-label">Call {contactInfo.phone}</span>
     </a>
 
     <a
@@ -39,6 +54,11 @@ export const FloatingActions = () => (
       href="/Akshay_Sharma_Resume.pdf"
       download="Akshay-Sharma-Resume.pdf"
       aria-label="Download Resume"
+      style={{
+        background: 'var(--card-bg)',
+        color: 'var(--ice)',
+        border: '1px solid var(--line)',
+      }}
     >
       <svg viewBox="0 0 24 24" fill="none">
         <path d="M12 3v11" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />

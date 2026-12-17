@@ -2,9 +2,15 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '@/lib/motion';
+import { useTheme } from '@/components/ThemeProvider';
 
 export const HeroCanvas3D = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -39,34 +45,32 @@ export const HeroCanvas3D = () => {
     );
     camera.position.set(0, 0, isMobile ? 8.2 : 6.8);
 
-    // Lighting — Electric Lime & Cosmic Violet studio rig
-    const ambient = new THREE.AmbientLight('#f0f3f8', 0.45);
+    const ambient = new THREE.AmbientLight('#F5F1EB', 0.55);
     scene.add(ambient);
 
-    const limeLight = new THREE.PointLight('#C7F36B', 28, 22);
-    limeLight.position.set(3.5, 3.2, 4);
-    limeLight.castShadow = true;
-    scene.add(limeLight);
+    const orangeLight = new THREE.PointLight('#FF4D1C', 32, 24);
+    orangeLight.position.set(3.5, 3.2, 4);
+    orangeLight.castShadow = true;
+    scene.add(orangeLight);
 
-    const violetLight = new THREE.PointLight('#8B5CF6', 32, 22);
-    violetLight.position.set(-4, -2.5, 3.5);
-    scene.add(violetLight);
+    const warmLight = new THREE.PointLight('#FF6A32', 28, 22);
+    warmLight.position.set(-4, -2.5, 3.5);
+    scene.add(warmLight);
 
-    const rimLight = new THREE.DirectionalLight('#F0F3F8', 1.2);
+    const rimLight = new THREE.DirectionalLight('#F5F1EB', 1.3);
     rimLight.position.set(0, 5, -4);
     scene.add(rimLight);
 
     const root = new THREE.Group();
     scene.add(root);
 
-    // 1. Metallic-glass faceted core
-    const coreGeo = new THREE.IcosahedronGeometry(1.45, 1);
+    const coreGeo = new THREE.IcosahedronGeometry(1.42, 1);
     const coreMat = new THREE.MeshPhysicalMaterial({
-      color: '#111827',
-      metalness: 0.72,
+      color: themeRef.current === 'light' ? '#242424' : '#111111',
+      metalness: 0.78,
       roughness: 0.16,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.12,
+      clearcoatRoughness: 0.1,
       flatShading: true,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
@@ -74,23 +78,22 @@ export const HeroCanvas3D = () => {
     coreMesh.receiveShadow = true;
     root.add(coreMesh);
 
-    // 2. Outer Electric Lime wireframe cage
     const cageGeo = new THREE.IcosahedronGeometry(1.88, 1);
     const cageMat = new THREE.MeshBasicMaterial({
-      color: '#C7F36B',
+      color: '#FF4D1C',
       wireframe: true,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.38,
     });
     const cageMesh = new THREE.Mesh(cageGeo, cageMat);
     root.add(cageMesh);
 
-    // 3. Orbital torus rings
-    const ring1Geo = new THREE.TorusGeometry(2.45, 0.018, 16, 120);
+    // Glowing circular ring motif
+    const ring1Geo = new THREE.TorusGeometry(2.48, 0.022, 16, 120);
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: '#8B5CF6',
-      emissive: '#8B5CF6',
-      emissiveIntensity: 0.75,
+      color: '#FF4D1C',
+      emissive: '#FF4D1C',
+      emissiveIntensity: 0.85,
       metalness: 0.8,
       roughness: 0.2,
     });
@@ -98,10 +101,10 @@ export const HeroCanvas3D = () => {
     ring1.rotation.set(Math.PI / 2.6, Math.PI / 6, 0);
     root.add(ring1);
 
-    const ring2Geo = new THREE.TorusGeometry(2.85, 0.012, 12, 120);
+    const ring2Geo = new THREE.TorusGeometry(2.88, 0.014, 12, 120);
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: '#C7F36B',
-      emissive: '#C7F36B',
+      color: '#FF6A32',
+      emissive: '#FF6A32',
       emissiveIntensity: 0.55,
       transparent: true,
       opacity: 0.7,
@@ -110,26 +113,25 @@ export const HeroCanvas3D = () => {
     ring2.rotation.set(-Math.PI / 3.2, -Math.PI / 5, 0);
     root.add(ring2);
 
-    // 4. Orbiting satellite octahedrons
     const satGeo = new THREE.OctahedronGeometry(0.16, 0);
-    const satMatLime = new THREE.MeshStandardMaterial({
-      color: '#C7F36B',
-      emissive: '#C7F36B',
-      emissiveIntensity: 0.5,
+    const satMatPrimary = new THREE.MeshStandardMaterial({
+      color: '#FF4D1C',
+      emissive: '#FF4D1C',
+      emissiveIntensity: 0.6,
       metalness: 0.6,
       roughness: 0.2,
     });
-    const satMatViolet = new THREE.MeshStandardMaterial({
-      color: '#8B5CF6',
-      emissive: '#8B5CF6',
-      emissiveIntensity: 0.6,
+    const satMatWhite = new THREE.MeshStandardMaterial({
+      color: '#F5F1EB',
+      emissive: '#FF6A32',
+      emissiveIntensity: 0.35,
       metalness: 0.6,
       roughness: 0.2,
     });
 
     const satellites: { mesh: THREE.Mesh; radius: number; speed: number; offset: number; yAmp: number }[] = [];
     for (let i = 0; i < 6; i++) {
-      const mesh = new THREE.Mesh(satGeo, i % 2 === 0 ? satMatLime : satMatViolet);
+      const mesh = new THREE.Mesh(satGeo, i % 2 === 0 ? satMatPrimary : satMatWhite);
       root.add(mesh);
       satellites.push({
         mesh,
@@ -140,7 +142,6 @@ export const HeroCanvas3D = () => {
       });
     }
 
-    // 5. Floating particle field
     const particleCount = isMobile ? 80 : 180;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
@@ -151,15 +152,14 @@ export const HeroCanvas3D = () => {
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: '#F0F3F8',
-      size: 0.035,
+      color: themeRef.current === 'light' ? '#151515' : '#F5F1EB',
+      size: 0.036,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Mouse parallax state
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (e: MouseEvent) => {
       pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -182,6 +182,11 @@ export const HeroCanvas3D = () => {
 
     const animate = () => {
       const t = clock.getElapsedTime();
+      const isLight = themeRef.current === 'light';
+
+      coreMat.color.set(isLight ? '#242424' : '#111111');
+      particleMat.color.set(isLight ? '#151515' : '#F5F1EB');
+      ambient.intensity = isLight ? 0.95 : 0.55;
 
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
@@ -234,8 +239,8 @@ export const HeroCanvas3D = () => {
       ring2Geo.dispose();
       ring2Mat.dispose();
       satGeo.dispose();
-      satMatLime.dispose();
-      satMatViolet.dispose();
+      satMatPrimary.dispose();
+      satMatWhite.dispose();
       particleGeo.dispose();
       particleMat.dispose();
       renderer.dispose();
@@ -245,16 +250,5 @@ export const HeroCanvas3D = () => {
     };
   }, []);
 
-  return (
-    <div
-      ref={containerRef}
-      aria-hidden="true"
-      style={{
-        width: '100%',
-        height: '100%',
-        position: 'relative',
-      }}
-    />
-  );
+  return <div ref={containerRef} aria-hidden="true" style={{ width: '100%', height: '100%', position: 'relative' }} />;
 };
-

@@ -9,7 +9,7 @@ const TOOLBOX = [
     num: '01',
     title: 'Frontend',
     icon: Code2,
-    accent: '#C7F36B',
+    accent: '#FF4D1C',
     tags: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'],
   },
   {
@@ -17,7 +17,7 @@ const TOOLBOX = [
     num: '02',
     title: 'Backend',
     icon: Database,
-    accent: '#8B5CF6',
+    accent: '#FF6A32',
     tags: ['Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'REST APIs', 'JWT', 'MySQL'],
   },
   {
@@ -25,7 +25,7 @@ const TOOLBOX = [
     num: '03',
     title: 'Creative Development',
     icon: Sparkles,
-    accent: '#C7F36B',
+    accent: '#FF4D1C',
     tags: ['GSAP', 'ScrollTrigger', 'Three.js', 'Framer Motion', 'Figma'],
   },
   {
@@ -33,7 +33,7 @@ const TOOLBOX = [
     num: '04',
     title: 'E-Commerce',
     icon: ShoppingBag,
-    accent: '#8B5CF6',
+    accent: '#FF6A32',
     tags: ['Shopify', 'Shopify Liquid'],
   },
   {
@@ -41,7 +41,7 @@ const TOOLBOX = [
     num: '05',
     title: 'Automation',
     icon: Workflow,
-    accent: '#C7F36B',
+    accent: '#FF4D1C',
     tags: ['Google Apps Script', 'Pabbly Connect', 'Google Sheets', 'Meta Ads API', 'Webhooks', 'Gmail workflows'],
   },
   {
@@ -49,7 +49,7 @@ const TOOLBOX = [
     num: '06',
     title: 'Deployment & Tools',
     icon: Terminal,
-    accent: '#8B5CF6',
+    accent: '#FF6A32',
     tags: ['Git', 'GitHub', 'Vercel', 'Netlify', 'Jira'],
   },
 ];
@@ -114,9 +114,9 @@ export const Services = () => {
             style={{
               padding: '8px 14px',
               borderRadius: 999,
-              border: activeId === 'all' ? '1px solid var(--lime)' : '1px solid var(--line)',
-              background: activeId === 'all' ? 'var(--lime)' : 'rgba(14,19,32,0.7)',
-              color: activeId === 'all' ? '#080B12' : 'var(--ice)',
+              border: activeId === 'all' ? '1px solid var(--accent)' : '1px solid var(--line)',
+              background: activeId === 'all' ? 'var(--accent)' : 'var(--card-bg)',
+              color: activeId === 'all' ? '#FFFFFF' : 'var(--ice)',
               font: '500 10px var(--mono)',
               textTransform: 'uppercase',
               cursor: 'pointer',
@@ -133,8 +133,8 @@ export const Services = () => {
                 padding: '8px 14px',
                 borderRadius: 999,
                 border: activeId === cat.id ? `1px solid ${cat.accent}` : '1px solid var(--line)',
-                background: activeId === cat.id ? cat.accent : 'rgba(14,19,32,0.7)',
-                color: activeId === cat.id ? '#080B12' : 'var(--ice)',
+                background: activeId === cat.id ? cat.accent : 'var(--card-bg)',
+                color: activeId === cat.id ? '#FFFFFF' : 'var(--ice)',
                 font: '500 10px var(--mono)',
                 textTransform: 'uppercase',
                 cursor: 'pointer',

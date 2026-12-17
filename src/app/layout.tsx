@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Space_Grotesk, Manrope, DM_Mono } from 'next/font/google';
 import './globals.css';
 import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
+import { ThemeProvider } from '@/components/ThemeProvider';
 
 const headingFont = Space_Grotesk({
   subsets: ['latin'],
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#080B12',
+  themeColor: '#050505',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               sameAs: [
                 'https://www.linkedin.com/in/akshay-sharma006/',
                 'https://github.com/akshay-sharma062',
-                'https://wa.me/919929046909',
+                'https://wa.me/919116165942',
               ],
               jobTitle: 'Full Stack Developer & Automation Engineer',
               worksFor: { '@type': 'Organization', name: 'AKSH.DEV' },
@@ -87,7 +88,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body style={{ fontFamily: 'var(--font-body)', background: 'var(--bg)', color: 'var(--ice)' }}>
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <ThemeProvider>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
