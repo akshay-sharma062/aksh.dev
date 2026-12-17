@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Loader } from '@/components/Loader';
 import { Cursor } from '@/components/Cursor';
@@ -6,14 +7,17 @@ import { Navbar } from '@/components/Navbar';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { FloatingActions } from '@/components/FloatingActions';
 import { Hero } from '@/components/Hero';
-import { AboutSection } from '@/components/AboutSection';
 import { ProjectShowcase } from '@/components/ProjectShowcase';
-import { AutomationSection } from '@/components/AutomationSection';
 import { Services } from '@/components/Services';
-import { ExperienceTimeline } from '@/components/ExperienceTimeline';
-import { ProcessTimeline } from '@/components/ProcessTimeline';
+import { AutomationSection } from '@/components/AutomationSection';
+import { AboutSection } from '@/components/AboutSection';
 import { ContactForm } from '@/components/ContactForm';
 import { Footer } from '@/components/Footer';
+
+const KineticCoreStage = dynamic(
+  () => import('@/components/KineticCoreStage').then((m) => m.KineticCoreStage),
+  { ssr: false }
+);
 
 export default function Home() {
   const [loaded, setLoaded] = useState(false);
@@ -21,18 +25,17 @@ export default function Home() {
   return (
     <>
       {!loaded && <Loader onComplete={() => setLoaded(true)} />}
+      <KineticCoreStage />
       <Cursor />
       <Navbar />
       <ScrollProgress />
       <FloatingActions />
-      <main>
+      <main style={{ position: 'relative', zIndex: 2 }}>
         <Hero />
-        <AboutSection />
         <ProjectShowcase />
-        <AutomationSection />
         <Services />
-        <ExperienceTimeline />
-        <ProcessTimeline />
+        <AutomationSection />
+        <AboutSection />
         <ContactForm />
       </main>
       <Footer />

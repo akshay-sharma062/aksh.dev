@@ -170,10 +170,10 @@ export const AutomationSection = () => {
       id="automation"
       style={{
         padding: '9vw 4vw',
-        background:
-          'radial-gradient(circle at 80% 20%, var(--glow-a), transparent 45%), radial-gradient(circle at 15% 80%, var(--glow-b), transparent 42%), var(--bg-elevated)',
+        background: 'transparent',
         color: 'var(--ice)',
         position: 'relative',
+        zIndex: 2,
         borderBottom: '1px solid var(--line)',
         overflow: 'hidden',
       }}
@@ -206,7 +206,7 @@ export const AutomationSection = () => {
             }}
           >
             <Activity size={13} />
-            03 — AUTOMATION LAB // CONTROL ROOM
+            SCENE 04 — SYSTEMS ENGINEERING LAB
           </div>
 
           <h2
@@ -218,9 +218,9 @@ export const AutomationSection = () => {
               maxWidth: 960,
             }}
           >
-            I Don&apos;t Just Build Websites.
+            BEYOND INTERFACES.
             <br />
-            <span style={{ color: 'var(--lime)' }}>I Build Systems That Run.</span>
+            <span style={{ color: 'var(--lime)' }}>INTO INTELLIGENT SYSTEMS.</span>
           </h2>
         </div>
 

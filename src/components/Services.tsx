@@ -1,236 +1,163 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Code2, Database, Sparkles, ShoppingBag, Workflow, Terminal } from 'lucide-react';
+import { Compass, Layers, Box, ShoppingBag, Workflow } from 'lucide-react';
 
-const TOOLBOX = [
+const CAPABILITIES = [
   {
-    id: 'frontend',
     num: '01',
-    title: 'Frontend',
-    icon: Code2,
-    accent: '#FF4D1C',
-    tags: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'],
+    title: 'DIGITAL EXPERIENCES',
+    icon: Compass,
+    description: 'Interactive websites, creative development, and immersive storytelling.',
+    tags: ['Creative UI', 'Interactive Web', 'Editorial Systems'],
   },
   {
-    id: 'backend',
     num: '02',
-    title: 'Backend',
-    icon: Database,
-    accent: '#FF6A32',
-    tags: ['Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'REST APIs', 'JWT', 'MySQL'],
+    title: 'FULL STACK ENGINEERING',
+    icon: Layers,
+    description: 'Modern applications, APIs, databases, and scalable architectures.',
+    tags: ['Next.js', 'React', 'TypeScript', 'Node.js', 'MongoDB'],
   },
   {
-    id: 'creative',
     num: '03',
-    title: 'Creative Development',
-    icon: Sparkles,
-    accent: '#FF4D1C',
-    tags: ['GSAP', 'ScrollTrigger', 'Three.js', 'Framer Motion', 'Figma'],
+    title: 'CREATIVE 3D & MOTION',
+    icon: Box,
+    description: 'Three.js, GSAP, ScrollTrigger, WebGL, and interactive animations.',
+    tags: ['Three.js', 'GSAP', 'ScrollTrigger', 'WebGL', 'Framer Motion'],
   },
   {
-    id: 'ecommerce',
     num: '04',
-    title: 'E-Commerce',
+    title: 'E-COMMERCE ENGINEERING',
     icon: ShoppingBag,
-    accent: '#FF6A32',
-    tags: ['Shopify', 'Shopify Liquid'],
+    description: 'Shopify, Liquid, custom storefronts, and conversion-focused experiences.',
+    tags: ['Shopify', 'Liquid', 'Custom Sections', 'Performance'],
   },
   {
-    id: 'automation',
     num: '05',
-    title: 'Automation',
+    title: 'INTELLIGENT AUTOMATION',
     icon: Workflow,
-    accent: '#FF4D1C',
-    tags: ['Google Apps Script', 'Pabbly Connect', 'Google Sheets', 'Meta Ads API', 'Webhooks', 'Gmail workflows'],
-  },
-  {
-    id: 'deployment',
-    num: '06',
-    title: 'Deployment & Tools',
-    icon: Terminal,
-    accent: '#FF6A32',
-    tags: ['Git', 'GitHub', 'Vercel', 'Netlify', 'Jira'],
+    description: 'Apps Script, Pabbly, APIs, webhooks, and automated business workflows.',
+    tags: ['Apps Script', 'Pabbly Connect', 'Meta Ads API', 'Webhooks'],
   },
 ];
 
 export const Services = () => {
-  const [activeId, setActiveId] = useState<string>('all');
-
-  const visibleCategories = activeId === 'all' ? TOOLBOX : TOOLBOX.filter((t) => t.id === activeId);
+  const [hovered, setHovered] = useState<string>('01');
 
   return (
     <section
-      id="skills"
+      id="capabilities"
       style={{
         padding: '9vw 4vw',
-        background: 'var(--bg)',
+        background: 'transparent',
         color: 'var(--ice)',
         position: 'relative',
+        zIndex: 2,
         borderBottom: '1px solid var(--line)',
-        overflow: 'hidden',
       }}
     >
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: 30,
-          flexWrap: 'wrap',
-          marginBottom: 40,
-        }}
-      >
-        <div>
-          <div
-            style={{
-              font: '500 10px var(--mono)',
-              color: 'var(--lime)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.16em',
-              marginBottom: 14,
-            }}
-          >
-            {'// 04 — INTERACTIVE 3D TOOLBOX'}
-          </div>
-          <h2
-            style={{
-              font: '700 clamp(2.6rem, 5.5vw, 5.2rem)/0.9 var(--serif)',
-              letterSpacing: '-0.05em',
-              textTransform: 'uppercase',
-              margin: 0,
-            }}
-          >
-            My Digital <span style={{ color: 'var(--lime)' }}>Toolbox</span>
-          </h2>
+      <div style={{ marginBottom: 52 }}>
+        <div
+          style={{
+            font: '500 10px var(--mono)',
+            color: 'var(--accent)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.18em',
+            marginBottom: 14,
+          }}
+        >
+          {'// SCENE 03B — CAPABILITIES'}
         </div>
-
-        {/* Category Filter Tabs */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button
-            type="button"
-            onClick={() => setActiveId('all')}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 999,
-              border: activeId === 'all' ? '1px solid var(--accent)' : '1px solid var(--line)',
-              background: activeId === 'all' ? 'var(--accent)' : 'var(--card-bg)',
-              color: activeId === 'all' ? '#FFFFFF' : 'var(--ice)',
-              font: '500 10px var(--mono)',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-            }}
-          >
-            All Stack
-          </button>
-          {TOOLBOX.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveId(cat.id)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 999,
-                border: activeId === cat.id ? `1px solid ${cat.accent}` : '1px solid var(--line)',
-                background: activeId === cat.id ? cat.accent : 'var(--card-bg)',
-                color: activeId === cat.id ? '#FFFFFF' : 'var(--ice)',
-                font: '500 10px var(--mono)',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-              }}
-            >
-              {cat.title}
-            </button>
-          ))}
-        </div>
+        <h2
+          style={{
+            font: '700 clamp(2.8rem, 6vw, 5.8rem)/0.88 var(--serif)',
+            letterSpacing: '-0.06em',
+            textTransform: 'uppercase',
+            margin: 0,
+          }}
+        >
+          ENGINEERED TO <span style={{ color: 'var(--accent)' }}>CREATE.</span>
+        </h2>
       </div>
 
-      {/* 3D Floating Skill Cards Grid */}
-      <div
-        className="toolbox-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-          gap: 20,
-          perspective: 1200,
-        }}
-      >
-        {visibleCategories.map((cat, idx) => {
-          const Icon = cat.icon;
+      <div style={{ display: 'grid', gap: 14, perspective: 1200 }}>
+        {CAPABILITIES.map((cap) => {
+          const Icon = cap.icon;
+          const active = hovered === cap.num;
           return (
             <motion.article
-              key={cat.id}
-              layout
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              whileHover={{ y: -8, rotateX: 3, rotateY: idx % 2 === 0 ? -3 : 3 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-panel preserve-3d"
+              key={cap.num}
+              onMouseEnter={() => setHovered(cap.num)}
+              onClick={() => setHovered(cap.num)}
+              whileHover={{ x: 8 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="cap-row glass-panel"
               style={{
                 borderRadius: 20,
-                padding: 26,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                minHeight: 245,
-                boxShadow: '0 22px 50px rgba(0,0,0,0.4)',
+                padding: '26px 30px',
+                display: 'grid',
+                gridTemplateColumns: '80px 1.2fr 1.4fr auto',
+                alignItems: 'center',
+                gap: 24,
+                cursor: 'pointer',
+                borderColor: active ? 'var(--accent)' : 'var(--line)',
+                boxShadow: active ? '0 0 42px rgba(255, 77, 28, 0.14)' : 'var(--shadow-card)',
+                position: 'relative',
+                overflow: 'hidden',
               }}
             >
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 22,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 12,
-                      display: 'grid',
-                      placeItems: 'center',
-                      background: `${cat.accent}18`,
-                      border: `1px solid ${cat.accent}44`,
-                    }}
-                  >
-                    <Icon size={19} color={cat.accent} />
-                  </div>
-                  <span style={{ font: '500 10px var(--mono)', color: 'var(--slate)' }}>{cat.num}</span>
-                </div>
+              <span style={{ font: '700 1.6rem var(--serif)', color: active ? 'var(--accent)' : 'var(--slate)' }}>
+                {cap.num}
+              </span>
 
+              <div>
                 <h3
                   style={{
-                    font: '700 1.4rem var(--serif)',
+                    font: '700 clamp(1.25rem, 2.2vw, 1.85rem) var(--serif)',
                     letterSpacing: '-0.03em',
-                    margin: '0 0 18px',
+                    margin: '0 0 6px',
                     color: 'var(--ice)',
                   }}
                 >
-                  {cat.title}
+                  {cap.title}
                 </h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {cap.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      style={{
+                        font: '400 9px var(--mono)',
+                        padding: '4px 9px',
+                        borderRadius: 999,
+                        border: '1px solid var(--line)',
+                        color: 'var(--slate)',
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-                {cat.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    style={{
-                      padding: '6px 11px',
-                      borderRadius: 999,
-                      border: '1px solid var(--line)',
-                      background: 'rgba(240,243,248,0.03)',
-                      font: '400 10px var(--mono)',
-                      color: 'var(--ice)',
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
+              <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--slate)', margin: 0 }}>
+                {cap.description}
+              </p>
+
+              {/* 3D Interactive Ring Element */}
+              <div
+                style={{
+                  width: 54,
+                  height: 54,
+                  borderRadius: '50%',
+                  display: 'grid',
+                  placeItems: 'center',
+                  border: active ? '1.5px solid var(--accent)' : '1px solid var(--line)',
+                  background: active ? 'rgba(255, 77, 28, 0.14)' : 'transparent',
+                  transform: active ? 'rotateY(18deg) scale(1.08)' : 'rotateY(0deg) scale(1)',
+                  transition: 'all 0.35s ease',
+                }}
+              >
+                <Icon size={20} color={active ? 'var(--accent)' : 'var(--slate)'} />
               </div>
             </motion.article>
           );
@@ -238,11 +165,13 @@ export const Services = () => {
       </div>
 
       <style>{`
-        @media (max-width: 980px) {
-          .toolbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-        }
-        @media (max-width: 620px) {
-          .toolbox-grid { grid-template-columns: 1fr !important; }
+        @media (max-width: 960px) {
+          .cap-row {
+            grid-template-columns: 48px 1fr auto !important;
+          }
+          .cap-row > p {
+            grid-column: 1 / -1;
+          }
         }
       `}</style>
     </section>

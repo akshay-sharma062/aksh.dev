@@ -2,18 +2,17 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { prefersReducedMotion } from '@/lib/motion';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useTheme } from '@/components/ThemeProvider';
 
 const NAV_LINKS = [
-  { href: '#top', label: 'Home' },
+  { href: '#top', label: 'Experience' },
+  { href: '#work', label: 'Selected Work' },
+  { href: '#capabilities', label: 'Capabilities' },
+  { href: '#automation', label: 'Systems' },
   { href: '#about', label: 'About' },
-  { href: '#work', label: 'Projects' },
-  { href: '#automation', label: 'Automations' },
-  { href: '#skills', label: 'Stack' },
-  { href: '#experience', label: 'Experience' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -57,8 +56,8 @@ export const Navbar = () => {
       const onMove = (e: MouseEvent) => {
         const r = el.getBoundingClientRect();
         gsap.to(el, {
-          x: (e.clientX - r.left - r.width / 2) * 0.22,
-          y: (e.clientY - r.top - r.height / 2) * 0.22,
+          x: (e.clientX - r.left - r.width / 2) * 0.2,
+          y: (e.clientY - r.top - r.height / 2) * 0.2,
           duration: 0.3,
           ease: 'power2.out',
         });
@@ -82,27 +81,27 @@ export const Navbar = () => {
       <header
         style={{
           position: 'fixed',
-          top: scrolled ? 14 : 0,
+          top: scrolled ? 12 : 0,
           left: scrolled ? '3vw' : 0,
           right: scrolled ? '3vw' : 0,
-          height: scrolled ? 64 : 78,
+          height: scrolled ? 60 : 72,
           zIndex: 8000,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: scrolled ? '0 22px' : '0 4vw',
+          padding: scrolled ? '0 20px' : '0 4vw',
           borderRadius: scrolled ? 999 : 0,
           border: scrolled ? '1px solid var(--line)' : '1px solid transparent',
           borderBottom: '1px solid var(--line)',
           background: scrolled ? 'var(--nav-bg)' : 'var(--nav-bg-top)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
           boxShadow: scrolled ? 'var(--shadow-card)' : 'none',
           transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <a href="#top" aria-label="AKSH.DEV Home">
-          <BrandLogo size={36} showText />
+          <BrandLogo size={34} showText />
         </a>
 
         <nav className="desktop-nav" aria-label="Primary Navigation" style={{ display: 'flex', gap: 4 }}>
@@ -112,8 +111,9 @@ export const Navbar = () => {
               <a
                 key={link.href}
                 href={link.href}
+                className="studio-nav-link"
                 style={{
-                  padding: '8px 13px',
+                  padding: '7px 12px',
                   borderRadius: 999,
                   font: '500 10px var(--mono)',
                   letterSpacing: '0.11em',
@@ -130,15 +130,14 @@ export const Navbar = () => {
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {/* Dark / Light Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
               border: '1px solid var(--line)',
               background: 'var(--card-bg)',
@@ -146,32 +145,10 @@ export const Navbar = () => {
               display: 'grid',
               placeItems: 'center',
               cursor: 'pointer',
-              transition: 'border-color 0.25s, transform 0.25s',
             }}
           >
-            {theme === 'dark' ? <Sun size={16} color="#FF6A32" /> : <Moon size={16} color="#E9471B" />}
+            {theme === 'dark' ? <Sun size={15} color="#FF6A32" /> : <Moon size={15} color="#E9471B" />}
           </button>
-
-          <a
-            href="#contact"
-            className="magnetic nav-cta"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '10px 16px',
-              borderRadius: 999,
-              border: '1px solid var(--accent)',
-              background: 'rgba(255, 77, 28, 0.12)',
-              color: 'var(--accent)',
-              font: '500 10px var(--mono)',
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-            }}
-          >
-            Let&apos;s Collaborate
-            <ArrowUpRight size={13} />
-          </a>
 
           <button
             type="button"
@@ -182,8 +159,8 @@ export const Navbar = () => {
               display: 'none',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
               border: '1px solid var(--line)',
               background: 'var(--card-bg)',
@@ -191,7 +168,7 @@ export const Navbar = () => {
               cursor: 'pointer',
             }}
           >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
           </button>
         </div>
       </header>
@@ -208,7 +185,6 @@ export const Navbar = () => {
               inset: 0,
               zIndex: 7999,
               background: 'var(--bg)',
-              backdropFilter: 'blur(24px)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -245,12 +221,12 @@ export const Navbar = () => {
       </AnimatePresence>
 
       <style>{`
-        @media (max-width: 1080px) {
+        .studio-nav-link:hover {
+          color: var(--accent) !important;
+        }
+        @media (max-width: 1024px) {
           .desktop-nav { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
-        }
-        @media (max-width: 560px) {
-          .nav-cta { display: none !important; }
         }
       `}</style>
     </>

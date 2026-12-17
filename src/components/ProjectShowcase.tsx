@@ -34,7 +34,6 @@ export const ProjectShowcase = () => {
     [activeFilter]
   );
 
-  // Desktop Pinned Left-to-Right GSAP ScrollTrigger using matchMedia for clean resize/mobile handling
   useEffect(() => {
     const stage = pinStageRef.current;
     const track = trackRef.current;
@@ -61,8 +60,8 @@ export const ProjectShowcase = () => {
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
-        start: 'top 78px',
-        end: () => `+=${Math.max(1200, (n - 1) * Math.round(window.innerWidth * 0.65))}`,
+        start: 'top 76px',
+        end: () => `+=${Math.max(1600, (n - 1) * Math.round(window.innerWidth * 0.62))}`,
         scrub: 0.85,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -106,13 +105,14 @@ export const ProjectShowcase = () => {
       id="work"
       style={{
         padding: '7vw 4vw 6vw',
-        background: 'var(--bg)',
+        background: 'transparent',
         color: 'var(--ice)',
         position: 'relative',
+        zIndex: 2,
         borderBottom: '1px solid var(--line)',
       }}
     >
-      {/* Section Header */}
+      {/* Exhibition Header */}
       <div
         style={{
           display: 'flex',
@@ -127,33 +127,33 @@ export const ProjectShowcase = () => {
           <div
             style={{
               font: '500 10px var(--mono)',
-              color: 'var(--lime)',
+              color: 'var(--accent)',
               textTransform: 'uppercase',
-              letterSpacing: '0.16em',
+              letterSpacing: '0.18em',
               marginBottom: 12,
             }}
           >
-            {'// 02 — SIGNATURE SHOWCASE (LEFT → RIGHT)'}
+            {'// SCENE 03 — CURATED PROJECT EXHIBITION'}
           </div>
           <h2
             style={{
-              font: '700 clamp(2.6rem, 5.8vw, 5.4rem)/0.88 var(--serif)',
+              font: '700 clamp(2.8rem, 6vw, 5.8rem)/0.88 var(--serif)',
               letterSpacing: '-0.06em',
               textTransform: 'uppercase',
               margin: 0,
             }}
           >
-            Selected <span style={{ color: 'var(--lime)' }}>Works</span>
+            Selected <span style={{ color: 'var(--accent)' }}>Work</span>
           </h2>
         </div>
 
         <p style={{ maxWidth: 420, color: 'var(--slate)', fontSize: 14.5, lineHeight: 1.7, margin: 0 }}>
-          Experiments, products, and digital experiences built with purpose. Every project below is
-          verified live in production.
+          Enter through the orange portal. Scroll to glide through {n} verified live deployments
+          from left to right.
         </p>
       </div>
 
-      {/* Desktop Pinned Left-to-Right Horizontal Stage */}
+      {/* Desktop Pinned Asymmetrical Horizontal Exhibition */}
       <div
         ref={pinStageRef}
         className="desktop-proj-stage"
@@ -168,7 +168,6 @@ export const ProjectShowcase = () => {
           perspective: 1600,
         }}
       >
-        {/* Progress HUD */}
         <div
           style={{
             display: 'flex',
@@ -182,17 +181,17 @@ export const ProjectShowcase = () => {
           }}
         >
           <span>
-            LIVE PROJECT{' '}
-            <strong style={{ color: 'var(--lime)' }}>
+            EXHIBITION PIECE{' '}
+            <strong style={{ color: 'var(--accent)' }}>
               {String(activeIndex + 1).padStart(2, '0')}
             </strong>{' '}
             / {String(n).padStart(2, '0')}
           </span>
           <div
             style={{
-              width: 200,
+              width: 210,
               height: 3,
-              background: 'rgba(240,243,248,0.12)',
+              background: 'var(--line)',
               overflow: 'hidden',
               borderRadius: 999,
             }}
@@ -201,14 +200,13 @@ export const ProjectShowcase = () => {
               style={{
                 width: `${Math.max(12, scrollProg * 100)}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, var(--violet), var(--lime))',
+                background: 'linear-gradient(90deg, var(--accent), var(--accent2))',
                 transition: 'width 0.1s linear',
               }}
             />
           </div>
         </div>
 
-        {/* Horizontal Track */}
         <div
           ref={trackRef}
           className="preserve-3d"
@@ -221,7 +219,8 @@ export const ProjectShowcase = () => {
         >
           {reversedFeatured.map((project, revIdx) => {
             const realIdx = n - 1 - revIdx;
-            const isAlt = realIdx % 2 === 1;
+            const isHeroWide = realIdx % 2 === 0;
+
             return (
               <div
                 key={project.id}
@@ -231,193 +230,341 @@ export const ProjectShowcase = () => {
                   padding: '0 1.2vw',
                 }}
               >
-                <article
-                  className="proj-card glass-panel preserve-3d"
-                  tabIndex={0}
-                  role="link"
-                  aria-label={`Open ${project.title}`}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('a,button')) return;
-                    openProject(project.liveUrl);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+                {isHeroWide ? (
+                  /* Asymmetrical Composition A: 72% Oversized Visual + Floating Editorial Block */
+                  <article
+                    className="proj-card preserve-3d"
+                    tabIndex={0}
+                    role="link"
+                    aria-label={`Open ${project.title}`}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('a,button')) return;
                       openProject(project.liveUrl);
-                    }
-                  }}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: isAlt ? '0.92fr 1.28fr' : '1.28fr 0.92fr',
-                    borderRadius: 24,
-                    overflow: 'hidden',
-                    cursor: 'pointer',
-                    border: '1px solid var(--line)',
-                    boxShadow: 'var(--shadow-card)',
-                    background: 'var(--card-bg)',
-                    alignItems: 'stretch',
-                  }}
-                >
-                  {/* Screenshot Column (1440:1000 aspect ratio) */}
-                  <div
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openProject(project.liveUrl);
+                      }
+                    }}
                     style={{
-                      order: isAlt ? 2 : 1,
                       position: 'relative',
+                      borderRadius: 24,
                       overflow: 'hidden',
-                      aspectRatio: '1440 / 1000',
-                      background: 'var(--bg-elevated)',
-                    }}
-                  >
-                    <img
-                      src={project.screenshot}
-                      alt={`${project.title} live website screenshot`}
-                      loading="eager"
-                      className="proj-img-zoom"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        objectPosition: 'top center',
-                        display: 'block',
-                        transition: 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)',
-                      }}
-                    />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 16,
-                        left: 16,
-                        padding: '6px 12px',
-                        borderRadius: 999,
-                        background: 'rgba(8,11,18,0.86)',
-                        backdropFilter: 'blur(8px)',
-                        border: '1px solid var(--line)',
-                        font: '500 10px var(--mono)',
-                        color: 'var(--lime)',
-                      }}
-                    >
-                      {String(realIdx + 1).padStart(2, '0')} · LIVE
-                    </span>
-                  </div>
-
-                  {/* Content Column */}
-                  <div
-                    style={{
-                      order: isAlt ? 1 : 2,
-                      padding: '32px 34px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
+                      border: '1px solid var(--line)',
                       background: 'var(--card-bg)',
+                      boxShadow: 'var(--shadow-card)',
+                      cursor: 'pointer',
+                      display: 'grid',
+                      gridTemplateColumns: '1.55fr 0.85fr',
+                      alignItems: 'stretch',
                     }}
                   >
-                    <div>
-                      <div
+                    <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: '1440 / 1000', background: 'var(--bg-elevated)' }}>
+                      <img
+                        src={project.screenshot}
+                        alt={`${project.title} live website screenshot`}
+                        loading="eager"
+                        className="proj-img-zoom"
                         style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          objectPosition: 'top center',
+                          display: 'block',
+                          transition: 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)',
+                        }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: 18,
+                          left: 18,
+                          padding: '6px 12px',
+                          borderRadius: 999,
+                          background: 'rgba(5,5,5,0.86)',
+                          border: '1px solid rgba(255,77,28,0.45)',
                           font: '500 10px var(--mono)',
-                          letterSpacing: '0.14em',
-                          textTransform: 'uppercase',
-                          color: isAlt ? 'var(--violet)' : 'var(--lime)',
-                          marginBottom: 12,
+                          color: 'var(--accent)',
                         }}
                       >
-                        {project.category} · {project.year}
-                      </div>
-
-                      <h3
-                        style={{
-                          font: '700 clamp(1.85rem, 3vw, 2.8rem)/0.98 var(--serif)',
-                          letterSpacing: '-0.04em',
-                          textTransform: 'uppercase',
-                          margin: '0 0 14px',
-                          color: 'var(--ice)',
-                        }}
-                      >
-                        {project.title}
-                      </h3>
-
-                      <p
-                        style={{
-                          fontSize: 14,
-                          lineHeight: 1.68,
-                          color: 'var(--slate)',
-                          margin: '0 0 20px',
-                        }}
-                      >
-                        {project.description}
-                      </p>
+                        {String(realIdx + 1).padStart(2, '0')} · {project.year}
+                      </span>
                     </div>
 
-                    <div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 22 }}>
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            style={{
-                              padding: '6px 10px',
-                              borderRadius: 999,
-                              border: '1px solid var(--line)',
-                              font: '400 9px var(--mono)',
-                              textTransform: 'uppercase',
-                              color: 'var(--ice)',
-                              background: 'rgba(240,243,248,0.03)',
-                            }}
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
+                    <div
+                      style={{
+                        padding: '34px 32px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        background: 'var(--card-bg)',
+                      }}
+                    >
+                      <div>
+                        <div
                           style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            padding: '11px 18px',
-                            borderRadius: 999,
-                            background: 'var(--accent)',
-                            color: '#FFFFFF',
-                            font: '600 10px var(--mono)',
-                            letterSpacing: '0.1em',
+                            font: '500 10px var(--mono)',
+                            letterSpacing: '0.14em',
                             textTransform: 'uppercase',
+                            color: 'var(--accent)',
+                            marginBottom: 12,
                           }}
                         >
-                          Live Website
-                          <ArrowUpRight size={14} />
-                        </a>
+                          {project.category}
+                        </div>
+                        <h3
+                          style={{
+                            font: '700 clamp(1.8rem, 2.8vw, 2.7rem)/0.98 var(--serif)',
+                            letterSpacing: '-0.04em',
+                            textTransform: 'uppercase',
+                            margin: '0 0 14px',
+                            color: 'var(--ice)',
+                          }}
+                        >
+                          {project.title}
+                        </h3>
+                        <p style={{ fontSize: 13.5, lineHeight: 1.68, color: 'var(--slate)', margin: '0 0 20px' }}>
+                          {project.description}
+                        </p>
+                      </div>
 
-                        {project.githubUrl && (
+                      <div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                          {project.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: 999,
+                                border: '1px solid var(--line)',
+                                font: '400 9px var(--mono)',
+                                textTransform: 'uppercase',
+                                color: 'var(--ice)',
+                              }}
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                           <a
-                            href={project.githubUrl}
+                            href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: 7,
-                              padding: '11px 16px',
+                              gap: 8,
+                              padding: '11px 18px',
                               borderRadius: 999,
-                              border: '1px solid var(--line)',
-                              color: 'var(--ice)',
-                              font: '500 10px var(--mono)',
+                              background: 'var(--accent)',
+                              color: '#FFFFFF',
+                              font: '600 10px var(--mono)',
                               letterSpacing: '0.1em',
                               textTransform: 'uppercase',
                             }}
                           >
-                            <Code2 size={13} />
-                            GitHub
+                            Live Website
+                            <ArrowUpRight size={14} />
                           </a>
-                        )}
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                padding: '11px 16px',
+                                borderRadius: 999,
+                                border: '1px solid var(--line)',
+                                color: 'var(--ice)',
+                                font: '500 10px var(--mono)',
+                                textTransform: 'uppercase',
+                              }}
+                            >
+                              <Code2 size={13} />
+                              GitHub
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                ) : (
+                  /* Asymmetrical Composition B: Editorial Left + Framed Layered Right */
+                  <article
+                    className="proj-card preserve-3d"
+                    tabIndex={0}
+                    role="link"
+                    aria-label={`Open ${project.title}`}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('a,button')) return;
+                      openProject(project.liveUrl);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openProject(project.liveUrl);
+                      }
+                    }}
+                    style={{
+                      position: 'relative',
+                      borderRadius: 24,
+                      overflow: 'hidden',
+                      border: '1px solid var(--line)',
+                      background: 'var(--card-bg)',
+                      boxShadow: 'var(--shadow-card)',
+                      cursor: 'pointer',
+                      display: 'grid',
+                      gridTemplateColumns: '0.95fr 1.35fr',
+                      alignItems: 'stretch',
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '36px 34px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        background: 'var(--card-bg)',
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            font: '500 10px var(--mono)',
+                            letterSpacing: '0.14em',
+                            textTransform: 'uppercase',
+                            color: 'var(--accent2)',
+                            marginBottom: 12,
+                          }}
+                        >
+                          {String(realIdx + 1).padStart(2, '0')} · {project.category}
+                        </div>
+                        <h3
+                          style={{
+                            font: '700 clamp(1.85rem, 3vw, 2.85rem)/0.96 var(--serif)',
+                            letterSpacing: '-0.04em',
+                            textTransform: 'uppercase',
+                            margin: '0 0 14px',
+                            color: 'var(--ice)',
+                          }}
+                        >
+                          {project.title}
+                        </h3>
+                        <p style={{ fontSize: 13.5, lineHeight: 1.68, color: 'var(--slate)', margin: 0 }}>
+                          {project.description}
+                        </p>
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                          {project.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: 999,
+                                border: '1px solid var(--line)',
+                                font: '400 9px var(--mono)',
+                                textTransform: 'uppercase',
+                                color: 'var(--ice)',
+                              }}
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '11px 18px',
+                              borderRadius: 999,
+                              background: 'var(--accent)',
+                              color: '#FFFFFF',
+                              font: '600 10px var(--mono)',
+                              letterSpacing: '0.1em',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            Live Website
+                            <ArrowUpRight size={14} />
+                          </a>
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                padding: '11px 16px',
+                                borderRadius: 999,
+                                border: '1px solid var(--line)',
+                                color: 'var(--ice)',
+                                font: '500 10px var(--mono)',
+                                textTransform: 'uppercase',
+                              }}
+                            >
+                              <Code2 size={13} />
+                              GitHub
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        padding: 18,
+                        background: 'var(--bg-elevated)',
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '100%',
+                          aspectRatio: '1440 / 1000',
+                          borderRadius: 14,
+                          overflow: 'hidden',
+                          border: '1px solid var(--line)',
+                        }}
+                      >
+                        <img
+                          src={project.screenshot}
+                          alt={`${project.title} live website screenshot`}
+                          loading="eager"
+                          className="proj-img-zoom"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            objectPosition: 'top center',
+                            display: 'block',
+                            transition: 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </article>
+                )}
               </div>
             );
           })}
@@ -457,7 +604,7 @@ export const ProjectShowcase = () => {
               />
             </div>
             <div style={{ padding: 20, flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ font: '500 9px var(--mono)', color: 'var(--lime)', letterSpacing: '0.12em' }}>
+              <div style={{ font: '500 9px var(--mono)', color: 'var(--accent)', letterSpacing: '0.12em' }}>
                 {String(idx + 1).padStart(2, '0')} · {project.category}
               </div>
               <h3 style={{ font: '700 1.4rem var(--serif)', margin: 0 }}>{project.title}</h3>
@@ -503,7 +650,7 @@ export const ProjectShowcase = () => {
         ))}
       </div>
 
-      {/* ─── Explore All Live Projects Grid ─── */}
+      {/* Live Project Archive */}
       <div
         id="all-projects"
         style={{
@@ -529,14 +676,14 @@ export const ProjectShowcase = () => {
                 alignItems: 'center',
                 gap: 7,
                 font: '500 10px var(--mono)',
-                color: 'var(--violet)',
+                color: 'var(--accent)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.16em',
                 marginBottom: 10,
               }}
             >
               <Sparkles size={13} />
-              VERIFIED LIVE DEPLOYMENTS
+              VERIFIED LIVE ARCHIVE
             </div>
             <h3
               style={{
@@ -645,10 +792,10 @@ export const ProjectShowcase = () => {
                       right: 14,
                       padding: '5px 10px',
                       borderRadius: 999,
-                      background: 'rgba(8,11,18,0.85)',
-                      border: '1px solid var(--line)',
+                      background: 'rgba(5,5,5,0.85)',
+                      border: '1px solid rgba(255,77,28,0.4)',
                       font: '500 9px var(--mono)',
-                      color: 'var(--lime)',
+                      color: 'var(--accent)',
                     }}
                   >
                     LIVE · {project.year}
@@ -661,33 +808,18 @@ export const ProjectShowcase = () => {
                       font: '500 9px var(--mono)',
                       letterSpacing: '0.13em',
                       textTransform: 'uppercase',
-                      color: 'var(--violet)',
+                      color: 'var(--accent2)',
                       marginBottom: 8,
                     }}
                   >
                     {project.category}
                   </div>
 
-                  <h4
-                    style={{
-                      font: '700 1.4rem/1.1 var(--serif)',
-                      letterSpacing: '-0.03em',
-                      margin: '0 0 10px',
-                      color: 'var(--ice)',
-                    }}
-                  >
+                  <h4 style={{ font: '700 1.4rem/1.1 var(--serif)', letterSpacing: '-0.03em', margin: '0 0 10px', color: 'var(--ice)' }}>
                     {project.title}
                   </h4>
 
-                  <p
-                    style={{
-                      fontSize: 13.5,
-                      lineHeight: 1.65,
-                      color: 'var(--slate)',
-                      margin: '0 0 16px',
-                      flex: 1,
-                    }}
-                  >
+                  <p style={{ fontSize: 13.5, lineHeight: 1.65, color: 'var(--slate)', margin: '0 0 16px', flex: 1 }}>
                     {project.description}
                   </p>
 
@@ -708,14 +840,7 @@ export const ProjectShowcase = () => {
                     ))}
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: 10,
-                      paddingTop: 14,
-                      borderTop: '1px solid var(--line)',
-                    }}
-                  >
+                  <div style={{ display: 'flex', gap: 10, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
                     <a
                       href={project.liveUrl}
                       target="_blank"
@@ -774,7 +899,7 @@ export const ProjectShowcase = () => {
         }
         .proj-card:hover,
         .vault-card:hover {
-          border-color: rgba(199, 243, 107, 0.45) !important;
+          border-color: var(--accent) !important;
         }
         .vault-card:hover {
           transform: translateY(-6px);

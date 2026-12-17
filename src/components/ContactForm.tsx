@@ -1,13 +1,7 @@
 'use client';
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { contactInfo } from '@/data/contact';
-
-const ContactCanvas3D = dynamic(
-  () => import('./ContactCanvas3D').then((m) => m.ContactCanvas3D),
-  { ssr: false }
-);
 
 export const ContactForm = () => {
   const [name, setName] = useState('');
@@ -34,9 +28,7 @@ export const ContactForm = () => {
         body: JSON.stringify({ name, email, message }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to send message');
-      }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to send message');
       setStatus('sent');
       setName('');
       setEmail('');
@@ -51,189 +43,142 @@ export const ContactForm = () => {
     <section
       id="contact"
       style={{
+        minHeight: '92svh',
         padding: '9vw 4vw',
-        background:
-          'radial-gradient(circle at 82% 35%, var(--glow-a), transparent 45%), radial-gradient(circle at 18% 75%, var(--glow-b), transparent 42%), var(--bg-elevated)',
+        background: 'transparent',
         color: 'var(--ice)',
         position: 'relative',
-        overflow: 'hidden',
+        zIndex: 2,
+        display: 'flex',
+        alignItems: 'center',
       }}
     >
-      <div
-        className="contact-main-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1.1fr 0.9fr',
-          gap: '4vw',
-          alignItems: 'center',
-        }}
-      >
-        <div>
-          <div
-            style={{
-              font: '500 10px var(--mono)',
-              color: 'var(--accent)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.16em',
-              marginBottom: 16,
-            }}
-          >
-            {'// 07 — CONTACT'}
-          </div>
+      <div style={{ width: '100%', maxWidth: 740 }}>
+        <div
+          style={{
+            font: '500 10px var(--mono)',
+            color: 'var(--accent)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.18em',
+            marginBottom: 16,
+          }}
+        >
+          {'// SCENE 05 — FINAL CONVERGENCE'}
+        </div>
 
-          <h2
-            style={{
-              font: '700 clamp(2.8rem, 5.6vw, 5.2rem)/0.92 var(--serif)',
-              letterSpacing: '-0.05em',
-              textTransform: 'uppercase',
-              margin: '0 0 18px',
-            }}
-          >
-            Have an Idea?
-            <br />
-            <span style={{ color: 'var(--accent)' }}>Let&apos;s Make It Real.</span>
-          </h2>
+        <h2
+          style={{
+            font: '700 clamp(2.8rem, 6vw, 5.8rem)/0.88 var(--serif)',
+            letterSpacing: '-0.06em',
+            textTransform: 'uppercase',
+            margin: '0 0 18px',
+          }}
+        >
+          LET&apos;S CREATE
+          <br />
+          <span style={{ color: 'var(--accent)' }}>SOMETHING UNEXPECTED.</span>
+        </h2>
 
-          <p style={{ fontSize: 15.5, lineHeight: 1.7, color: 'var(--slate)', maxWidth: 540, margin: '0 0 28px' }}>
-            Open to exciting projects, freelance collaborations, and full-time opportunities.
-          </p>
+        <p style={{ fontSize: 15.5, lineHeight: 1.7, color: 'var(--slate)', maxWidth: 540, margin: '0 0 28px' }}>
+          Open to exciting projects, freelance collaborations, and full-time opportunities.
+        </p>
 
-          {/* Direct Channels including Official Phone & WhatsApp */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 30 }}>
-            <a
-              href={contactInfo.phoneHref}
-              className="glass-panel"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                padding: '10px 15px',
-                borderRadius: 999,
-                font: '500 10px var(--mono)',
-                color: 'var(--ice)',
-                letterSpacing: '0.06em',
-              }}
-            >
-              <Phone size={13} color="var(--accent)" />
-              {contactInfo.phone}
-            </a>
-
-            <a
-              href={`mailto:${contactInfo.email}`}
-              className="glass-panel"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                padding: '10px 15px',
-                borderRadius: 999,
-                font: '500 10px var(--mono)',
-                color: 'var(--ice)',
-                letterSpacing: '0.06em',
-              }}
-            >
-              <Mail size={13} color="var(--accent)" />
-              {contactInfo.email}
-            </a>
-
-            {[
-              { label: 'WhatsApp', href: contactInfo.whatsapp },
-              { label: 'LinkedIn', href: contactInfo.linkedIn },
-              { label: 'GitHub', href: contactInfo.github },
-            ].map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-panel"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 7,
-                  padding: '10px 15px',
-                  borderRadius: 999,
-                  font: '500 10px var(--mono)',
-                  color: 'var(--ice)',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {item.label}
-                <ArrowUpRight size={13} color="var(--accent)" />
-              </a>
-            ))}
-
-            <span
-              className="glass-panel"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                padding: '10px 15px',
-                borderRadius: 999,
-                font: '500 10px var(--mono)',
-                color: 'var(--slate)',
-              }}
-            >
-              <MapPin size={13} color="var(--accent2)" />
-              Jaipur, India
-            </span>
-          </div>
-
-          <form
-            onSubmit={handleSubmit}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 30 }}>
+          <a
+            href={contactInfo.phoneHref}
             className="glass-panel"
             style={{
-              borderRadius: 22,
-              padding: 26,
-              display: 'grid',
-              gap: 14,
-              maxWidth: 580,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '10px 15px',
+              borderRadius: 999,
+              font: '500 10px var(--mono)',
+              color: 'var(--ice)',
             }}
           >
-            <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <input
-                type="text"
-                placeholder="Your Name"
-                aria-label="Your Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '13px 16px',
-                  borderRadius: 12,
-                  border: '1px solid var(--line)',
-                  background: 'var(--bg)',
-                  color: 'var(--ice)',
-                  fontSize: 13.5,
-                  outline: 'none',
-                }}
-              />
-              <input
-                type="email"
-                placeholder="Your Email"
-                aria-label="Your Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '13px 16px',
-                  borderRadius: 12,
-                  border: '1px solid var(--line)',
-                  background: 'var(--bg)',
-                  color: 'var(--ice)',
-                  fontSize: 13.5,
-                  outline: 'none',
-                }}
-              />
-            </div>
+            <Phone size={13} color="var(--accent)" />
+            {contactInfo.phone}
+          </a>
 
-            <textarea
-              rows={4}
-              placeholder="Tell me about your project, timeline, or role..."
-              aria-label="Project message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
+          <a
+            href={`mailto:${contactInfo.email}`}
+            className="glass-panel"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '10px 15px',
+              borderRadius: 999,
+              font: '500 10px var(--mono)',
+              color: 'var(--ice)',
+            }}
+          >
+            <Mail size={13} color="var(--accent)" />
+            {contactInfo.email}
+          </a>
+
+          {[
+            { label: 'WhatsApp', href: contactInfo.whatsapp },
+            { label: 'LinkedIn', href: contactInfo.linkedIn },
+            { label: 'GitHub', href: contactInfo.github },
+          ].map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '10px 15px',
+                borderRadius: 999,
+                font: '500 10px var(--mono)',
+                color: 'var(--ice)',
+              }}
+            >
+              {item.label}
+              <ArrowUpRight size={13} color="var(--accent)" />
+            </a>
+          ))}
+
+          <span
+            className="glass-panel"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '10px 15px',
+              borderRadius: 999,
+              font: '500 10px var(--mono)',
+              color: 'var(--slate)',
+            }}
+          >
+            <MapPin size={13} color="var(--accent2)" />
+            Jaipur, India
+          </span>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="glass-panel"
+          style={{
+            borderRadius: 22,
+            padding: 26,
+            display: 'grid',
+            gap: 14,
+            maxWidth: 580,
+          }}
+        >
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <input
+              type="text"
+              placeholder="Your Name"
+              aria-label="Your Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               style={{
                 width: '100%',
                 padding: '13px 16px',
@@ -242,69 +187,85 @@ export const ContactForm = () => {
                 background: 'var(--bg)',
                 color: 'var(--ice)',
                 fontSize: 13.5,
-                resize: 'vertical',
                 outline: 'none',
               }}
             />
-
-            {status === 'error' && <div style={{ fontSize: 12.5, color: '#ef4444' }}>{errorMsg}</div>}
-
-            {status === 'sent' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--accent)' }}>
-                <CheckCircle2 size={16} />
-                Message received! I&apos;ll get back to you shortly.
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="magnetic"
+            <input
+              type="email"
+              placeholder="Your Email"
+              aria-label="Your Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                padding: '15px 24px',
-                borderRadius: 999,
-                border: 'none',
-                background: 'var(--accent)',
-                color: '#FFFFFF',
-                font: '600 11px var(--mono)',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-                width: 'fit-content',
-                boxShadow: '0 12px 30px rgba(255, 77, 28, 0.28)',
+                width: '100%',
+                padding: '13px 16px',
+                borderRadius: 12,
+                border: '1px solid var(--line)',
+                background: 'var(--bg)',
+                color: 'var(--ice)',
+                fontSize: 13.5,
+                outline: 'none',
               }}
-            >
-              <Send size={14} />
-              {status === 'sending' ? 'Sending...' : 'Start a Conversation'}
-            </button>
-          </form>
-        </div>
+            />
+          </div>
 
-        <div className="contact-3d-wrap" style={{ height: 440, position: 'relative' }}>
-          <div
-            aria-hidden="true"
+          <textarea
+            rows={4}
+            placeholder="Tell me about your project, timeline, or idea..."
+            aria-label="Project message"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
             style={{
-              position: 'absolute',
-              inset: '14%',
-              borderRadius: '50%',
-              border: '1px solid rgba(255, 77, 28, 0.25)',
-              boxShadow: '0 0 70px rgba(255, 77, 28, 0.14)',
-              pointerEvents: 'none',
+              width: '100%',
+              padding: '13px 16px',
+              borderRadius: 12,
+              border: '1px solid var(--line)',
+              background: 'var(--bg)',
+              color: 'var(--ice)',
+              fontSize: 13.5,
+              resize: 'vertical',
+              outline: 'none',
             }}
           />
-          <ContactCanvas3D />
-        </div>
+
+          {status === 'error' && <div style={{ fontSize: 12.5, color: '#ef4444' }}>{errorMsg}</div>}
+
+          {status === 'sent' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--accent)' }}>
+              <CheckCircle2 size={16} />
+              Message received! I&apos;ll get back to you shortly.
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            className="magnetic"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              padding: '15px 26px',
+              borderRadius: 999,
+              border: 'none',
+              background: 'var(--accent)',
+              color: '#FFFFFF',
+              font: '600 11px var(--mono)',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              width: 'fit-content',
+              boxShadow: '0 14px 36px rgba(255, 77, 28, 0.34)',
+            }}
+          >
+            <Send size={14} />
+            {status === 'sending' ? 'Sending...' : 'START A PROJECT'}
+          </button>
+        </form>
       </div>
 
       <style>{`
-        @media (max-width: 960px) {
-          .contact-main-grid { grid-template-columns: 1fr !important; }
-          .contact-3d-wrap { height: 280px !important; }
-        }
         @media (max-width: 560px) {
           .form-2col { grid-template-columns: 1fr !important; }
         }
