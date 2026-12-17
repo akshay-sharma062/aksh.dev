@@ -1,263 +1,581 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { prefersReducedMotion } from '@/lib/motion';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Activity, ArrowRight, Cpu, Maximize2, X, CheckCircle2 } from 'lucide-react';
 
-if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
+type WorkflowNode = {
+  label: string;
+  tech: string;
+  responsibility: string;
+};
 
-const CARDS = [
+type AutomationSystem = {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  accent: string;
+  nodes: WorkflowNode[];
+};
+
+const AUTOMATIONS: AutomationSystem[] = [
   {
-    num: '01 / DAILY AD REPORTING',
-    title: '13 accounts.\nOne reporting system.',
-    copy: 'A centralized workflow pulls campaign data from multiple Meta Ads accounts, processes the numbers and turns them into consistent client-ready reports.',
-    detail: 'Instead of checking every account and preparing reports manually, the same reporting pipeline handles the repetitive work and keeps the output structured across clients.',
-    points: ['Meta Ads', 'Marketing API', 'Data Processing', 'Client Reports'],
-    flow: ['Meta Ads', 'API', 'Processing', 'Client Report'],
+    id: 'meta-ads-reporter',
+    code: 'AUTOMATION 01',
+    title: 'Meta Ads Multi-Client Reporter',
+    subtitle: '13 Client Accounts · Isolated Daily Reporting',
+    description:
+      'Automated daily reporting across multiple client Meta Ads accounts, with client-wise isolation and structured reporting.',
+    accent: '#C7F36B',
+    nodes: [
+      {
+        label: 'Meta Ads API',
+        tech: 'Meta Marketing API',
+        responsibility: 'Fetches campaign spend, impressions, clicks, and lead metrics per client account.',
+      },
+      {
+        label: 'Data Processing',
+        tech: 'Google Apps Script',
+        responsibility: 'Normalizes metrics, isolates per-client datasets, and handles account-level retries.',
+      },
+      {
+        label: 'Google Sheets',
+        tech: 'Structured Ledger',
+        responsibility: 'Appends daily snapshots into clean client-specific tabs with historical tracking.',
+      },
+      {
+        label: 'Client Reports',
+        tech: 'Automated Delivery',
+        responsibility: 'Formats and delivers consistent, client-ready performance summaries automatically.',
+      },
+    ],
   },
   {
-    num: '02 / CERTIFICATE FLOW',
-    title: 'From form\nto inbox.',
-    copy: 'Participant details are captured once, organized in Google Sheets and processed automatically to create a personalized certificate delivery workflow.',
-    detail: 'Apps Script handles the logic while Pabbly connects the workflow to email delivery, reducing repetitive certificate preparation and sending work.',
-    points: ['Forms', 'Google Sheets', 'Apps Script', 'Pabbly', 'Gmail'],
-    flow: ['Form', 'Sheets', 'Script', 'Pabbly', 'Gmail'],
+    id: 'meta-ads-balance',
+    code: 'AUTOMATION 02',
+    title: 'Meta Ads Balance Monitor',
+    subtitle: '20 Client Accounts · Threshold Alert Engine',
+    description:
+      'Automated prepaid balance monitoring with configurable warning and critical thresholds and email notifications.',
+    accent: '#8B5CF6',
+    nodes: [
+      {
+        label: 'Client Accounts',
+        tech: 'Ad Account Registry',
+        responsibility: 'Maintains isolated configuration and threshold rules for up to 20 client accounts.',
+      },
+      {
+        label: 'API',
+        tech: 'Meta Marketing API',
+        responsibility: 'Polls prepaid account balances on a recurring schedule with fault isolation.',
+      },
+      {
+        label: 'Balance Monitoring',
+        tech: 'Google Apps Script',
+        responsibility: 'Evaluates remaining funds against configurable warning and critical thresholds.',
+      },
+      {
+        label: 'Threshold Alerts',
+        tech: 'Alert Router',
+        responsibility: 'Flags low-balance accounts immediately without interrupting other account checks.',
+      },
+      {
+        label: 'Email',
+        tech: 'Automated Notification',
+        responsibility: 'Sends structured warning/critical alerts so campaigns never pause unexpectedly.',
+      },
+    ],
   },
   {
-    num: '03 / META ADS BALANCE MONITOR',
-    title: 'Balance monitoring\nfor 20 clients.',
-    copy: 'A centralized monitor checks prepaid balances across up to 20 Meta Ads accounts on a recurring schedule and records each account’s status.',
-    detail: 'Configurable warning and critical thresholds trigger email alerts, while account-level failures are isolated so one failed account does not stop the monitoring cycle.',
-    points: ['Meta Marketing API', 'Google Sheets', 'Apps Script', 'Email Alerts'],
-    flow: ['Accounts', 'API', 'Monitor', 'Alert'],
+    id: 'certificate-pipeline',
+    code: 'AUTOMATION 03',
+    title: 'Lead & Certificate Pipeline',
+    subtitle: 'Zero-Touch Participant Processing',
+    description:
+      'An automated pipeline that processes participant information and generates and delivers personalized certificates.',
+    accent: '#C7F36B',
+    nodes: [
+      {
+        label: 'Google Forms',
+        tech: 'Intake Trigger',
+        responsibility: 'Captures verified participant submission details cleanly at entry.',
+      },
+      {
+        label: 'Google Sheets',
+        tech: 'Centralized Store',
+        responsibility: 'Organizes participant records and tracks generation and delivery status.',
+      },
+      {
+        label: 'Apps Script',
+        tech: 'Document Engine',
+        responsibility: 'Validates fields and dynamically populates personalized certificate templates.',
+      },
+      {
+        label: 'Pabbly Connect',
+        tech: 'Workflow Orchestrator',
+        responsibility: 'Bridges sheet events and payload routing reliably between services.',
+      },
+      {
+        label: 'Gmail',
+        tech: 'Personalized Delivery',
+        responsibility: 'Dispatches each participant’s personalized certificate straight to their inbox.',
+      },
+    ],
   },
   {
-    num: '04 / LEAD → EMAIL',
-    title: 'Lead → automation\n→ email.',
-    copy: 'New Flexi leads enter through a Pabbly webhook, are captured in Google Sheets and validated through Apps Script before the next action runs.',
-    detail: 'The workflow then sends a personalized confirmation email automatically, creating a clean path from lead capture to follow-up without manual data transfer.',
-    points: ['Flexi Leads', 'Pabbly Webhook', 'Google Sheets', 'Apps Script', 'Personalized Email'],
-    flow: ['Flexi Lead', 'Webhook', 'Sheets', 'Script', 'Email'],
+    id: 'lead-to-email',
+    code: 'AUTOMATION 04',
+    title: 'Lead to Email Workflow',
+    subtitle: 'Real-Time Webhook Validation & Follow-Up',
+    description:
+      'Automated lead capture, validation, and personalized email delivery.',
+    accent: '#8B5CF6',
+    nodes: [
+      {
+        label: 'Flexi Leads',
+        tech: 'Lead Source',
+        responsibility: 'Captures incoming prospect inquiries in real time.',
+      },
+      {
+        label: 'Webhook',
+        tech: 'Pabbly Webhook',
+        responsibility: 'Receives instant JSON payloads and triggers the downstream pipeline.',
+      },
+      {
+        label: 'Google Sheets',
+        tech: 'Lead Ledger',
+        responsibility: 'Logs every incoming lead with timestamp and source metadata.',
+      },
+      {
+        label: 'Apps Script',
+        tech: 'Validation Logic',
+        responsibility: 'Sanitizes contact fields and checks deduplication rules before sending.',
+      },
+      {
+        label: 'Personalized Email',
+        tech: 'Automated Follow-Up',
+        responsibility: 'Sends tailored confirmation emails immediately without manual data transfer.',
+      },
+    ],
   },
 ];
 
 export const AutomationSection = () => {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-
-    const reduce = prefersReducedMotion();
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-
-    const stage = scroller.querySelector<HTMLElement>('.auto-stage-inner');
-    const track = scroller.querySelector<HTMLElement>('.auto-track-inner');
-    const cards = [...scroller.querySelectorAll<HTMLElement>('.automation-card')];
-
-    if (!stage || !track || !cards.length) return;
-
-    if (reduce) {
-      track.style.transform = 'none';
-      cards.forEach(c => { c.style.opacity = '1'; c.style.transform = 'none'; });
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      // Automation slides right-to-left (reversed track)
-      const tween = gsap.fromTo(track, { xPercent: -75 }, { xPercent: 0, ease: 'none', paused: true });
-
-      ScrollTrigger.create({
-        animation: tween,
-        trigger: scroller,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1,
-        invalidateOnRefresh: true,
-      });
-
-      cards.forEach((card, i) => {
-        gsap.set(card, { scale: 1, opacity: 1 });
-        ScrollTrigger.create({
-          trigger: scroller,
-          start: () => `${i * window.innerHeight}px top`,
-          end: () => `${(i + 1) * window.innerHeight}px top`,
-          scrub: true,
-          onUpdate(self) {
-            const p = self.progress;
-            gsap.set(card, {
-              scale: i === 0 ? 1 - p * 0.04 : 0.96 + p * 0.04,
-              opacity: i === 0 ? 1 - p * 0.22 : 0.78 + p * 0.22,
-            });
-          },
-        });
-      });
-
-      // 3D tilt
-      if (!coarse) {
-        stage.addEventListener('mousemove', (e: MouseEvent) => {
-          const r = stage.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5;
-          const y = (e.clientY - r.top) / r.height - 0.5;
-          const st = ScrollTrigger.getAll().find(s => s.trigger === scroller);
-          const idx = Math.min(cards.length - 1, Math.max(0, Math.round((st?.progress ?? 0) * (cards.length - 1))));
-          const active = cards[idx];
-          if (active) gsap.to(active, { rotationY: x * 3, rotationX: -y * 3, transformPerspective: 900, duration: 0.5, ease: 'power3.out' });
-        });
-        stage.addEventListener('mouseleave', () => {
-          cards.forEach(c => gsap.to(c, { rotationY: 0, rotationX: 0, duration: 0.7, ease: 'power3.out' }));
-        });
-      }
-    }, scroller);
-
-    return () => ctx.revert();
-  }, []);
+  const [selected, setSelected] = useState<AutomationSystem | null>(null);
+  const [hoveredNodeIdx, setHoveredNodeIdx] = useState<number | null>(null);
 
   return (
     <section
       id="automation"
-      style={{ padding: '12vw 4vw', background: 'var(--paper)', position: 'relative' }}
+      style={{
+        padding: '9vw 4vw',
+        background:
+          'radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.14), transparent 45%), radial-gradient(circle at 15% 80%, rgba(199, 243, 107, 0.08), transparent 42%), #05070C',
+        color: 'var(--ice)',
+        position: 'relative',
+        borderBottom: '1px solid var(--line)',
+        overflow: 'hidden',
+      }}
     >
-      {/* Header */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.8fr', gap: '8vw', alignItems: 'flex-end', marginBottom: 70 }} className="auto-head-grid">
+      {/* Control Room Header */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          gap: 30,
+          flexWrap: 'wrap',
+          marginBottom: 52,
+        }}
+      >
         <div>
-          <div style={{ font: '9px var(--mono)', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.17em', marginBottom: 20 }}>
-            {'// systems & automation'}
-          </div>
           <div
             style={{
-              font: '500 clamp(2.2rem, 4.5vw, 4.5rem)/0.92 var(--serif)',
-              letterSpacing: '-0.07em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '7px 14px',
+              borderRadius: 999,
+              border: '1px solid rgba(199, 243, 107, 0.3)',
+              background: 'rgba(199, 243, 107, 0.07)',
+              font: '500 10px var(--mono)',
+              letterSpacing: '0.15em',
+              color: 'var(--lime)',
+              marginBottom: 18,
             }}
           >
-            I don’t only build pages.<br />
-            I build <span style={{ color: 'var(--accent)' }}>systems that run.</span>
+            <Activity size={13} />
+            03 — AUTOMATION LAB // CONTROL ROOM
           </div>
+
+          <h2
+            style={{
+              font: '700 clamp(2.5rem, 5.4vw, 4.9rem)/0.92 var(--serif)',
+              letterSpacing: '-0.05em',
+              textTransform: 'uppercase',
+              margin: 0,
+              maxWidth: 960,
+            }}
+          >
+            I Don&apos;t Just Build Websites.
+            <br />
+            <span style={{ color: 'var(--lime)' }}>I Build Systems That Run.</span>
+          </h2>
         </div>
-        <p style={{ color: '#817b73', fontSize: 13, lineHeight: 1.8, margin: 0 }}>
-          From daily ad reporting across multiple client accounts to certificate delivery workflows,
-          automation is where engineering starts saving real time.
+
+        <p style={{ maxWidth: 400, color: 'var(--slate)', fontSize: 14, lineHeight: 1.7, margin: 0 }}>
+          Click any system card to open the interactive pipeline inspector and trace every node,
+          technology, and automated handoff.
         </p>
       </div>
 
-      {/* Pinned horizontal slider */}
+      {/* Interactive Control Room Grid */}
       <div
-        ref={scrollerRef}
+        className="auto-lab-grid"
         style={{
-          position: 'relative',
-          height: `${CARDS.length * 100}vh`,
-          borderTop: '1px solid var(--line)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 24,
         }}
       >
-        <div
-          className="auto-stage-inner sticky-stage"
-          style={{ display: 'block' }}
-        >
-          <div
-            className="auto-track-inner"
+        {AUTOMATIONS.map((sys) => (
+          <motion.article
+            key={sys.id}
+            whileHover={{ y: -6 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => {
+              setSelected(sys);
+              setHoveredNodeIdx(0);
+            }}
+            tabIndex={0}
+            role="button"
+            aria-label={`Inspect ${sys.title} pipeline`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setSelected(sys);
+                setHoveredNodeIdx(0);
+              }
+            }}
+            className="glass-panel"
             style={{
-              height: '100%',
-              width: `${CARDS.length * 100}%`,
-              display: 'flex',
-              flexDirection: 'row-reverse',
-              willChange: 'transform',
+              borderRadius: 22,
+              padding: 28,
+              cursor: 'pointer',
+              position: 'relative',
+              overflow: 'hidden',
+              border: '1px solid rgba(240,243,248,0.12)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
             }}
           >
-            {CARDS.map((card, i) => (
-              <article
-                key={i}
-                className="automation-card"
-                style={{
-                  background: 'var(--paper)',
-                  padding: 32,
-                  minHeight: 450,
-                  position: 'relative',
-                  overflow: 'hidden',
-                  transformStyle: 'preserve-3d',
-                  flexShrink: 0,
-                  width: `${100 / CARDS.length}%`,
-                  height: 'min(70vh, 650px)',
-                  alignSelf: 'center',
-                  borderRight: '1px solid var(--line)',
-                  borderTop: '1px solid var(--line)',
-                  borderBottom: '1px solid var(--line)',
-                  ...(i === 0 ? { borderLeft: '1px solid var(--line)' } : {}),
-                }}
-              >
-                {/* Decorative circle */}
-                <div
-                  aria-hidden="true"
+            {/* Top Status Bar */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 18,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span
                   style={{
-                    position: 'absolute',
-                    width: 190, height: 190,
+                    width: 8,
+                    height: 8,
                     borderRadius: '50%',
-                    right: -70, bottom: -70,
-                    background: 'var(--accent)',
-                    opacity: 0.12,
-                    transition: '0.5s',
-                    pointerEvents: 'none',
+                    background: sys.accent,
+                    boxShadow: `0 0 12px ${sys.accent}`,
+                    animation: 'statusPulse 2.2s ease-in-out infinite',
                   }}
-                  className="auto-circle"
                 />
-
-                <div style={{ font: '10px var(--mono)', color: 'var(--accent)' }}>{card.num}</div>
-
-                <h3
+                <span
                   style={{
-                    font: '600 clamp(2rem, 4vw, 4.5rem)/0.83 var(--serif)',
-                    letterSpacing: '-0.08em',
-                    textTransform: 'uppercase',
-                    maxWidth: 800,
-                    margin: '60px 0 30px',
-                    whiteSpace: 'pre-line',
+                    font: '500 10px var(--mono)',
+                    letterSpacing: '0.14em',
+                    color: sys.accent,
                   }}
                 >
-                  {card.title}
-                </h3>
+                  {sys.code}
+                </span>
+              </div>
 
-                {/* Flow */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', padding: '18px 0', marginBottom: 20 }}>
-                  {card.flow.map((step, j) => (
-                    <span key={j} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ padding: '9px 10px', border: '1px solid var(--line)', font: '8px var(--mono)', textTransform: 'uppercase' }}>
-                        {step}
-                      </span>
-                      {j < card.flow.length - 1 && (
-                        <span style={{ color: 'var(--accent)', fontStyle: 'normal' }}>→</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 10px',
+                  borderRadius: 999,
+                  border: '1px solid var(--line)',
+                  font: '400 9px var(--mono)',
+                  color: 'var(--slate)',
+                }}
+              >
+                <Maximize2 size={11} />
+                INSPECT PIPELINE
+              </span>
+            </div>
 
-                <p style={{ fontSize: 13, color: '#6c675f', lineHeight: 1.7, margin: '0 0 12px' }}>{card.copy}</p>
-                <p style={{ fontSize: 11, color: '#8a857d', lineHeight: 1.7, margin: 0, borderLeft: '2px solid var(--accent)', paddingLeft: 12 }}>{card.detail}</p>
+            <h3
+              style={{
+                font: '700 1.6rem/1.15 var(--serif)',
+                letterSpacing: '-0.03em',
+                margin: '0 0 6px',
+                color: 'var(--ice)',
+              }}
+            >
+              {sys.title}
+            </h3>
+            <div
+              style={{
+                font: '400 10px var(--mono)',
+                color: 'var(--slate)',
+                letterSpacing: '0.08em',
+                marginBottom: 14,
+              }}
+            >
+              {sys.subtitle}
+            </div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 20 }}>
-                  {card.points.map(p => (
-                    <span key={p} style={{ padding: '8px 10px', border: '1px solid var(--line)', font: '8px var(--mono)', textTransform: 'uppercase' }}>{p}</span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+            <p style={{ fontSize: 13.5, lineHeight: 1.65, color: 'var(--slate)', margin: '0 0 24px' }}>
+              {sys.description}
+            </p>
+
+            {/* Animated Workflow Diagram */}
+            <div
+              style={{
+                padding: '16px 14px',
+                borderRadius: 14,
+                background: 'rgba(8, 11, 18, 0.78)',
+                border: '1px solid var(--line)',
+                position: 'relative',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                {sys.nodes.map((node, i) => (
+                  <div key={node.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div
+                      style={{
+                        padding: '8px 11px',
+                        borderRadius: 10,
+                        border: `1px solid ${sys.accent}44`,
+                        background: `${sys.accent}12`,
+                        font: '500 10px var(--mono)',
+                        color: 'var(--ice)',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {node.label}
+                    </div>
+                    {i < sys.nodes.length - 1 && (
+                      <div style={{ display: 'flex', alignItems: 'center', width: 24 }}>
+                        <svg width="24" height="10" viewBox="0 0 24 10" fill="none">
+                          <line
+                            x1="0"
+                            y1="5"
+                            x2="20"
+                            y2="5"
+                            stroke={sys.accent}
+                            strokeWidth="1.5"
+                            strokeDasharray="4 4"
+                            className="anim-flow-dash"
+                          />
+                          <path d="M18 2L22 5L18 8" stroke={sys.accent} strokeWidth="1.4" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.article>
+        ))}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 18, font: '9px var(--mono)', color: '#817b73', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-        <span style={{ color: 'var(--accent)', fontSize: 15 }}>←</span>
-        scroll to move through automation systems
-        <span style={{ color: 'var(--accent)', fontSize: 15 }}>→</span>
-      </div>
+      {/* Expanded Interactive Pipeline Modal */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9900,
+              background: 'rgba(5, 7, 12, 0.84)',
+              backdropFilter: 'blur(16px)',
+              display: 'grid',
+              placeItems: 'center',
+              padding: '24px',
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-panel"
+              style={{
+                width: 'min(860px, 100%)',
+                maxHeight: '88vh',
+                overflowY: 'auto',
+                borderRadius: 24,
+                padding: '32px',
+                border: `1px solid ${selected.accent}55`,
+                background: '#0B0F1A',
+                boxShadow: '0 40px 100px rgba(0,0,0,0.75)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+                <div>
+                  <div style={{ font: '500 10px var(--mono)', color: selected.accent, letterSpacing: '0.14em', marginBottom: 8 }}>
+                    {selected.code} · INTERACTIVE PIPELINE
+                  </div>
+                  <h3 style={{ font: '700 clamp(1.5rem, 3vw, 2.2rem) var(--serif)', margin: '0 0 8px' }}>
+                    {selected.title}
+                  </h3>
+                  <p style={{ fontSize: 14, color: 'var(--slate)', margin: 0 }}>{selected.description}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close pipeline modal"
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: '50%',
+                    border: '1px solid var(--line)',
+                    background: 'rgba(240,243,248,0.06)',
+                    color: 'var(--ice)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Interactive Node Flow */}
+              <div
+                style={{
+                  marginTop: 28,
+                  padding: 20,
+                  borderRadius: 16,
+                  background: '#070A11',
+                  border: '1px solid var(--line)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                {selected.nodes.map((node, i) => {
+                  const active = hoveredNodeIdx === i;
+                  return (
+                    <div key={node.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setHoveredNodeIdx(i)}
+                        onClick={() => setHoveredNodeIdx(i)}
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: 12,
+                          border: active ? `1px solid ${selected.accent}` : '1px solid var(--line)',
+                          background: active ? `${selected.accent}24` : 'rgba(240,243,248,0.04)',
+                          color: 'var(--ice)',
+                          font: '500 11px var(--mono)',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s',
+                        }}
+                      >
+                        0{i + 1}. {node.label}
+                      </button>
+                      {i < selected.nodes.length - 1 && <ArrowRight size={15} color={selected.accent} />}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Active Node Inspector */}
+              {hoveredNodeIdx !== null && selected.nodes[hoveredNodeIdx] && (
+                <div
+                  style={{
+                    marginTop: 18,
+                    padding: 20,
+                    borderRadius: 16,
+                    border: `1px solid ${selected.accent}44`,
+                    background: 'rgba(199,243,107,0.03)',
+                    display: 'flex',
+                    gap: 14,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <Cpu size={20} color={selected.accent} style={{ marginTop: 2, flexShrink: 0 }} />
+                  <div>
+                    <div style={{ font: '500 10px var(--mono)', color: selected.accent, letterSpacing: '0.12em', marginBottom: 4 }}>
+                      STAGE 0{hoveredNodeIdx + 1} · {selected.nodes[hoveredNodeIdx].tech.toUpperCase()}
+                    </div>
+                    <div style={{ font: '600 16px var(--serif)', marginBottom: 6 }}>
+                      {selected.nodes[hoveredNodeIdx].label}
+                    </div>
+                    <div style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--slate)' }}>
+                      {selected.nodes[hoveredNodeIdx].responsibility}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Execution Timeline */}
+              <div style={{ marginTop: 24 }}>
+                <div style={{ font: '500 10px var(--mono)', color: 'var(--slate)', letterSpacing: '0.14em', marginBottom: 14 }}>
+                  EXECUTION TIMELINE
+                </div>
+                <div style={{ display: 'grid', gap: 10 }}>
+                  {selected.nodes.map((node, i) => (
+                    <div
+                      key={node.label}
+                      onMouseEnter={() => setHoveredNodeIdx(i)}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '28px 160px 1fr',
+                        gap: 12,
+                        alignItems: 'center',
+                        padding: '10px 14px',
+                        borderRadius: 10,
+                        background: hoveredNodeIdx === i ? 'rgba(240,243,248,0.05)' : 'transparent',
+                        border: '1px solid var(--line)',
+                        fontSize: 13,
+                      }}
+                    >
+                      <CheckCircle2 size={15} color={selected.accent} />
+                      <span style={{ font: '500 11px var(--mono)', color: 'var(--ice)' }}>{node.tech}</span>
+                      <span style={{ color: 'var(--slate)' }}>{node.responsibility}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <style>{`
-        .automation-card:hover .auto-circle { transform: scale(2.1); opacity: 0.18 !important; }
-        @media (max-width: 900px) {
-          .auto-head-grid { grid-template-columns: 1fr !important; gap: 50px !important; }
-          .automation-card { height: 78vh !important; min-height: 0 !important; padding: 24px !important; }
-          .automation-card h3 { margin-top: 40px !important; }
-        }
-        @media (max-width: 560px) {
-          .automation-card { padding: 24px !important; }
+        @media (max-width: 960px) {
+          .auto-lab-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </section>

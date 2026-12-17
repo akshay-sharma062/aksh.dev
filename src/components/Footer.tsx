@@ -3,24 +3,29 @@
 export const Footer = () => (
   <footer
     style={{
-      padding: '24px 4vw',
-      background: 'var(--ink)',
-      color: '#aaa',
+      padding: '32px 4vw',
+      background: '#05070C',
+      borderTop: '1px solid var(--line)',
+      color: 'var(--slate)',
       display: 'flex',
       justifyContent: 'space-between',
-      font: '8px var(--mono)',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 16,
+      font: '500 10px var(--mono)',
       textTransform: 'uppercase',
-      letterSpacing: '0.12em',
+      letterSpacing: '0.14em',
     }}
-    className="site-footer"
   >
-    <span>AKSHAY SHARMA / 2026</span>
-    <span>BUILT WITH CODE + GSAP</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span style={{ font: '700 16px var(--serif)', color: 'var(--ice)', letterSpacing: '-0.04em' }}>
+        AKSH<span style={{ color: 'var(--lime)' }}>.</span>DEV
+      </span>
+      <span>© 2026 AKSHAY SHARMA · JAIPUR, INDIA</span>
+    </div>
 
-    <style>{`
-      @media (max-width: 560px) {
-        .site-footer { display: block !important; line-height: 2.2; }
-      }
-    `}</style>
+    <span style={{ color: 'var(--ice)' }}>
+      ENGINEERED WITH NEXT.JS · THREE.JS · GSAP
+    </span>
   </footer>
 );

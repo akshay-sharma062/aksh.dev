@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Space_Grotesk, Manrope, DM_Mono } from 'next/font/google';
 import './globals.css';
+import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
 
 const headingFont = Space_Grotesk({
   subsets: ['latin'],
@@ -23,23 +24,27 @@ const monoFont = DM_Mono({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://akshdev.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'Akshay Sharma — Digital Experience Developer',
-  description: 'Full Stack Developer, creative developer and automation builder from Jaipur, India.',
+  metadataBase: new URL(siteUrl),
+  title: 'Akshay Sharma — AKSH.DEV | Full Stack, 3D Web & Automation Engineer',
+  description:
+    'Portfolio of Akshay Sharma, a Full Stack Developer and Automation Engineer in Jaipur, India crafting immersive 3D web experiences, Shopify storefronts, and intelligent workflows.',
   openGraph: {
-    title: 'Akshay Sharma — Digital Experience Developer',
-    description: 'Full Stack Developer, creative developer and automation builder from Jaipur, India.',
-    url: process.env.NEXT_PUBLIC_SITE_URL,
+    title: 'Akshay Sharma — AKSH.DEV | Digital Experience & Automation Studio',
+    description:
+      'Full Stack Developer & Automation Engineer building immersive 3D web experiences, scalable apps, and automated workflows.',
+    url: siteUrl,
     siteName: 'AKSH.DEV',
-    images: [{ url: `${process.env.NEXT_PUBLIC_SITE_URL}/og-image.png` }],
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Akshay Sharma — Digital Experience Developer',
-    description: 'Full Stack Developer, creative developer and automation builder from Jaipur, India.',
-    images: [`${process.env.NEXT_PUBLIC_SITE_URL}/og-image.png`],
+    title: 'Akshay Sharma — AKSH.DEV',
+    description:
+      'Full Stack Developer, Creative 3D Web Engineer & Automation Builder from Jaipur, India.',
   },
   robots: 'index, follow',
 };
@@ -47,6 +52,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#080B12',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -56,23 +62,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${headingFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'Person',
-          name: 'Akshay Sharma',
-          url: process.env.NEXT_PUBLIC_SITE_URL,
-          sameAs: [
-            'https://www.linkedin.com/in/akshay-sharma006/',
-            'https://github.com/akshay-sharma062',
-            'https://wa.me/919929046909',
-          ],
-          jobTitle: 'Full Stack Developer',
-          worksFor: { '@type': 'Organization', name: 'AKSH.DEV' },
-          address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressCountry: 'India' },
-        }) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              name: 'Akshay Sharma',
+              url: siteUrl,
+              sameAs: [
+                'https://www.linkedin.com/in/akshay-sharma006/',
+                'https://github.com/akshay-sharma062',
+                'https://wa.me/919929046909',
+              ],
+              jobTitle: 'Full Stack Developer & Automation Engineer',
+              worksFor: { '@type': 'Organization', name: 'AKSH.DEV' },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Jaipur',
+                addressCountry: 'India',
+              },
+            }),
+          }}
+        />
       </head>
-      <body style={{ fontFamily: 'var(--font-body)', background: 'var(--paper)', color: 'var(--ink)' }}>
-        {children}
+      <body style={{ fontFamily: 'var(--font-body)', background: 'var(--bg)', color: 'var(--ice)' }}>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );

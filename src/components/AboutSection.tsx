@@ -1,69 +1,62 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { prefersReducedMotion } from '@/lib/motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MapPin, Cpu, Layers, Zap } from 'lucide-react';
+import { prefersReducedMotion } from '@/lib/motion';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
-const STATS = [
-  { count: 13, label: 'client accounts automated' },
-  { count: 12, label: 'projects & systems built' },
-  { count: 4, label: 'core disciplines' },
+const VERIFIED_STATS = [
+  { value: 12, suffix: '', label: 'Projects & Systems Built' },
+  { value: 13, suffix: '+', label: 'Client Accounts Automated' },
+  { value: 3, suffix: '', label: 'Industry Roles' },
 ];
 
 export const AboutSection = () => {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const reduce = prefersReducedMotion();
-    if (!ref.current) return;
 
     const ctx = gsap.context(() => {
-      // Section head animations
-      gsap.from('.about-sec-num', {
-        x: -25, opacity: 0, duration: 0.5,
-        scrollTrigger: { trigger: '.about-section-head', start: 'top 85%', once: true },
-      });
-      gsap.from('.about-sec-title', {
-        y: 90, opacity: 0,
-        clipPath: 'inset(0 0 100% 0)',
-        duration: 1.05, ease: 'expo.out',
-        scrollTrigger: { trigger: '.about-section-head', start: 'top 85%', once: true },
-      });
-
       if (!reduce) {
-        // Statement reveal
-        gsap.fromTo('.about-statement', { y: 65, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.9, ease: 'expo.out',
-          scrollTrigger: { trigger: '.about-statement', start: 'top 88%', once: true },
-        });
-        gsap.fromTo('.about-copy-block', { y: 65, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.9, ease: 'expo.out',
-          scrollTrigger: { trigger: '.about-copy-block', start: 'top 88%', once: true },
+        gsap.from('.about-reveal', {
+          y: 48,
+          opacity: 0,
+          stagger: 0.1,
+          duration: 0.85,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: root, start: 'top 80%', once: true },
         });
       }
 
-      // Counter animations
-      ref.current!.querySelectorAll<HTMLElement>('[data-count]').forEach(el => {
-        const n = Number(el.dataset.count);
+      root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
         ScrollTrigger.create({
           trigger: el,
-          start: 'top 85%',
+          start: 'top 88%',
           once: true,
           onEnter: () => {
-            if (reduce) { el.textContent = String(n); return; }
-            gsap.fromTo(el, { textContent: 0 }, {
-              textContent: n,
-              duration: 1.1,
-              snap: { textContent: 1 },
+            if (reduce) {
+              el.textContent = String(target);
+              return;
+            }
+            const obj = { val: 0 };
+            gsap.to(obj, {
+              val: target,
+              duration: 1.2,
               ease: 'power2.out',
-              onUpdate() { el.textContent = String(Math.round(Number(el.textContent))); },
+              onUpdate: () => {
+                el.textContent = String(Math.round(obj.val));
+              },
             });
           },
         });
       });
-    }, ref);
+    }, root);
 
     return () => ctx.revert();
   }, []);
@@ -72,148 +65,294 @@ export const AboutSection = () => {
     <section
       ref={ref}
       id="about"
-      style={{ padding: '12vw 4vw', position: 'relative', background: 'var(--paper)' }}
+      style={{
+        padding: '9vw 4vw',
+        position: 'relative',
+        background: 'var(--bg)',
+        borderBottom: '1px solid var(--line)',
+        overflow: 'hidden',
+      }}
     >
-      {/* Section head */}
+      {/* Subtle violet ambient glow */}
       <div
-        className="about-section-head"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: '-12vw',
+          top: '15%',
+          width: 420,
+          height: 420,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(139,92,246,0.14), transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div
+        className="about-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: '90px 1fr',
-          gap: 25,
-          marginBottom: '8vw',
+          gridTemplateColumns: '1.15fr 0.85fr',
+          gap: '5vw',
+          alignItems: 'center',
+          position: 'relative',
+          zIndex: 1,
         }}
       >
-        <div
-          className="about-sec-num"
-          style={{ font: '10px var(--mono)', color: 'var(--accent)', paddingTop: 10 }}
-        >
-          01
-        </div>
+        {/* Left Story Column */}
         <div>
           <div
+            className="about-reveal"
             style={{
-              font: '9px var(--mono)',
-              color: 'var(--muted)',
+              font: '500 10px var(--mono)',
+              letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              letterSpacing: '0.17em',
-              marginBottom: 20,
+              color: 'var(--lime)',
+              marginBottom: 18,
             }}
           >
-            {'// introduction'}
+            {'// 01 — ABOUT AKSHAY SHARMA'}
           </div>
+
           <h2
-            className="about-sec-title"
+            className="about-reveal"
             style={{
-              font: '700 clamp(4rem, 11vw, 10rem)/0.75 var(--serif)',
-              letterSpacing: '-0.105em',
+              font: '700 clamp(2.6rem, 5.4vw, 5rem)/0.92 var(--serif)',
+              letterSpacing: '-0.05em',
               textTransform: 'uppercase',
-              margin: 0,
-              maxWidth: 1000,
+              margin: '0 0 28px',
+              color: 'var(--ice)',
             }}
           >
-            Not just<br />a developer.
+            Not Just Code.
+            <br />
+            <span style={{ color: 'var(--lime)' }}>I Create Experiences.</span>
           </h2>
-        </div>
-      </div>
 
-      {/* Two-column grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1.05fr 0.95fr',
-          gap: '8vw',
-          alignItems: 'start',
-        }}
-        className="about-grid"
-      >
-        {/* Statement */}
-        <div
-          className="about-statement"
-          style={{
-            font: '500 clamp(2rem, 4.3vw, 4.5rem)/0.98 var(--serif)',
-            letterSpacing: '-0.07em',
-            maxWidth: 780,
-          }}
-        >
-          I turn ideas into{' '}
-          <em style={{ fontStyle: 'normal', color: 'var(--accent)' }}>
-            interactive digital experiences
-          </em>{' '}
-          that feel as good as they function.
-        </div>
-
-        {/* Copy + stats */}
-        <div className="about-copy-block">
-          <div
+          <p
+            className="about-reveal"
             style={{
-              maxWidth: 500,
-              color: '#6c675f',
-              lineHeight: 1.8,
-              fontSize: 14,
-              marginBottom: 0,
+              fontSize: 16,
+              lineHeight: 1.75,
+              color: 'var(--ice)',
+              maxWidth: 620,
+              margin: '0 0 18px',
             }}
           >
-            <p style={{ margin: '0 0 20px' }}>
-              I’m Akshay Sharma, a Full Stack Developer based in Jaipur, India.
-              I enjoy building interfaces where motion, performance and engineering work together.
-            </p>
-            <p style={{ margin: 0 }}>
-              My work spans Next.js, React, GSAP, Shopify, Node.js, MongoDB
-              and workflow automation. I care about the small details that make a product feel finished.
-            </p>
+            I&apos;m Akshay Sharma, a Full Stack Developer based in Jaipur, India. I build interactive
+            digital experiences, scalable applications, premium Shopify storefronts, and intelligent
+            automation systems.
+          </p>
+
+          <p
+            className="about-reveal"
+            style={{
+              fontSize: 15,
+              lineHeight: 1.75,
+              color: 'var(--slate)',
+              maxWidth: 620,
+              margin: '0 0 30px',
+            }}
+          >
+            My work combines engineering, creative design, motion, and problem-solving to transform
+            ideas into meaningful digital products.
+          </p>
+
+          {/* Location & Availability */}
+          <div className="about-reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 42 }}>
+            <div
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '10px 16px',
+                borderRadius: 999,
+                font: '500 10px var(--mono)',
+                letterSpacing: '0.1em',
+                color: 'var(--ice)',
+              }}
+            >
+              <MapPin size={14} color="#C7F36B" />
+              JAIPUR, INDIA
+            </div>
+
+            <div
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 9,
+                padding: '10px 16px',
+                borderRadius: 999,
+                font: '500 10px var(--mono)',
+                letterSpacing: '0.1em',
+                color: 'var(--lime)',
+                borderColor: 'rgba(199,243,107,0.3)',
+              }}
+            >
+              <span
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: 'var(--lime)',
+                  animation: 'statusPulse 2s ease-in-out infinite',
+                }}
+              />
+              AVAILABLE FOR PROJECTS & ROLES
+            </div>
           </div>
 
-          {/* Stats */}
+          {/* Accurate Verified Metrics */}
           <div
+            className="about-reveal about-stats-grid"
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: 16,
+              paddingTop: 28,
               borderTop: '1px solid var(--line)',
-              marginTop: 55,
             }}
           >
-            {STATS.map((stat, i) => (
-              <div
-                key={i}
-                style={{
-                  padding: '18px 10px 0 0',
-                  borderRight: i < STATS.length - 1 ? '1px solid var(--line)' : 'none',
-                }}
-              >
-                <strong
-                  data-count={stat.count}
+            {VERIFIED_STATS.map((stat) => (
+              <div key={stat.label}>
+                <div
                   style={{
-                    display: 'block',
-                    font: '700 clamp(3rem, 5.5vw, 5.5rem)/0.9 var(--serif)',
-                    letterSpacing: '-0.08em',
+                    font: '700 clamp(2.1rem, 3.6vw, 3.2rem)/1 var(--serif)',
+                    letterSpacing: '-0.05em',
+                    color: 'var(--ice)',
+                    marginBottom: 8,
                   }}
                 >
-                  0
-                </strong>
-                <span
+                  <span data-count={stat.value}>{stat.value}</span>
+                  <span style={{ color: 'var(--lime)' }}>{stat.suffix}</span>
+                </div>
+                <div
                   style={{
-                    font: '8px var(--mono)',
-                    color: 'var(--muted)',
+                    font: '400 10px var(--mono)',
+                    letterSpacing: '0.08em',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.12em',
+                    color: 'var(--slate)',
                   }}
                 >
                   {stat.label}
-                </span>
+                </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Right 3D Visual Composition */}
+        <div
+          className="about-reveal preserve-3d"
+          style={{
+            position: 'relative',
+            minHeight: 420,
+            display: 'grid',
+            placeItems: 'center',
+            perspective: 1100,
+          }}
+        >
+          {/* Orbiting ring */}
+          <div
+            aria-hidden="true"
+            className="anim-orbit-slow"
+            style={{
+              position: 'absolute',
+              width: 340,
+              height: 340,
+              borderRadius: '50%',
+              border: '1px dashed rgba(199,243,107,0.3)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          <div
+            style={{
+              display: 'grid',
+              gap: 16,
+              width: '100%',
+              maxWidth: 420,
+              transform: 'rotateY(-6deg) rotateX(4deg)',
+            }}
+          >
+            {[
+              {
+                icon: Layers,
+                title: 'Full-Stack Architecture',
+                desc: 'Next.js, React, TypeScript, Node.js & MongoDB built for scale and speed.',
+                accent: '#C7F36B',
+              },
+              {
+                icon: Cpu,
+                title: '3D Motion & Creative UI',
+                desc: 'Three.js, GSAP ScrollTrigger & Framer Motion for memorable interactions.',
+                accent: '#8B5CF6',
+              },
+              {
+                icon: Zap,
+                title: 'Intelligent Automation',
+                desc: 'Meta Ads API, Apps Script & Pabbly workflows running reliably in production.',
+                accent: '#C7F36B',
+              },
+            ].map((card, i) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="glass-panel anim-float-slow"
+                  style={{
+                    animationDelay: `${i * 0.8}s`,
+                    padding: 22,
+                    borderRadius: 16,
+                    display: 'flex',
+                    gap: 16,
+                    alignItems: 'flex-start',
+                    boxShadow: '0 24px 50px rgba(0,0,0,0.45)',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 12,
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: `${card.accent}18`,
+                      border: `1px solid ${card.accent}44`,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icon size={19} color={card.accent} />
+                  </div>
+                  <div>
+                    <h3
+                      style={{
+                        font: '600 16px var(--serif)',
+                        margin: '0 0 6px',
+                        color: 'var(--ice)',
+                      }}
+                    >
+                      {card.title}
+                    </h3>
+                    <p style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--slate)', margin: 0 }}>
+                      {card.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
-          .about-grid { grid-template-columns: 1fr !important; gap: 50px !important; }
-          .about-section-head { grid-template-columns: 55px 1fr !important; }
+        @media (max-width: 960px) {
+          .about-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
         }
         @media (max-width: 560px) {
-          .about-section-head { grid-template-columns: 1fr !important; }
+          .about-stats-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
         }
       `}</style>
     </section>

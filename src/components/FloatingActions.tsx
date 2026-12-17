@@ -1,21 +1,21 @@
 'use client';
+import { contactInfo } from '@/data/contact';
 
 export const FloatingActions = () => (
   <div
     style={{
       position: 'fixed',
-      right: 24,
-      bottom: 28,
+      right: 22,
+      bottom: 24,
       zIndex: 9500,
       display: 'flex',
       flexDirection: 'column',
       gap: 10,
     }}
   >
-    {/* WhatsApp */}
     <a
-      className="float-btn float-pulse"
-      href="https://wa.me/919929046909"
+      className="float-btn"
+      href={contactInfo.whatsapp}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp Akshay Sharma"
@@ -34,7 +34,6 @@ export const FloatingActions = () => (
       <span className="float-label">WhatsApp me</span>
     </a>
 
-    {/* Resume download */}
     <a
       className="float-btn"
       href="/Akshay_Sharma_Resume.pdf"

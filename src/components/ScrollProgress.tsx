@@ -1,30 +1,31 @@
 'use client';
 import { useEffect } from 'react';
 import { gsap } from 'gsap';
-import { prefersReducedMotion } from '@/lib/motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
 export const ScrollProgress = () => {
   useEffect(() => {
-    const reduce = prefersReducedMotion();
-    if (reduce) return;
+    const bar = document.getElementById('scroll-bar');
+    if (!bar) return;
 
-    const ctx = gsap.context(() => {
-      gsap.to('#scroll-bar', {
-        height: '100%',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: document.body,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-        },
-      });
+    const tween = gsap.to(bar, {
+      height: '100vh',
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+      },
     });
-    return () => ctx.revert();
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
   }, []);
 
-  return <div id="scroll-bar" />;
+  return <div id="scroll-bar" aria-hidden="true" />;
 };

@@ -1,254 +1,248 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { prefersReducedMotion } from '@/lib/motion';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Code2, Database, Sparkles, ShoppingBag, Workflow, Terminal } from 'lucide-react';
 
-if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
-
-const SKILLS = [
+const TOOLBOX = [
   {
-    num: '01', title: 'Frontend',
-    tags: ['HTML5', 'CSS3', 'JavaScript', 'React.js', 'Next.js', 'Tailwind', 'Bootstrap'],
+    id: 'frontend',
+    num: '01',
+    title: 'Frontend',
+    icon: Code2,
+    accent: '#C7F36B',
+    tags: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'],
   },
   {
-    num: '02', title: 'Backend & Data',
-    tags: ['Node.js', 'Express', 'MongoDB', 'Mongoose', 'REST APIs', 'JWT', 'MySQL'],
+    id: 'backend',
+    num: '02',
+    title: 'Backend',
+    icon: Database,
+    accent: '#8B5CF6',
+    tags: ['Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'REST APIs', 'JWT', 'MySQL'],
   },
   {
-    num: '03', title: 'Motion & Design',
-    tags: ['GSAP', 'ScrollTrigger', 'Framer', 'Three.js', 'Figma'],
+    id: 'creative',
+    num: '03',
+    title: 'Creative Development',
+    icon: Sparkles,
+    accent: '#C7F36B',
+    tags: ['GSAP', 'ScrollTrigger', 'Three.js', 'Framer Motion', 'Figma'],
   },
   {
-    num: '04', title: 'Deployment',
-    tags: ['Git', 'GitHub', 'Vercel', 'Netlify', 'Jira', 'Agile'],
+    id: 'ecommerce',
+    num: '04',
+    title: 'E-Commerce',
+    icon: ShoppingBag,
+    accent: '#8B5CF6',
+    tags: ['Shopify', 'Shopify Liquid'],
   },
   {
-    num: '05', title: 'Automation',
-    tags: ['Apps Script', 'Pabbly', 'Google Sheets', 'Meta Ads API', 'Email workflows'],
+    id: 'automation',
+    num: '05',
+    title: 'Automation',
+    icon: Workflow,
+    accent: '#C7F36B',
+    tags: ['Google Apps Script', 'Pabbly Connect', 'Google Sheets', 'Meta Ads API', 'Webhooks', 'Gmail workflows'],
   },
   {
-    num: '06', title: 'Languages',
-    tags: ['JavaScript', 'TypeScript', 'Python', 'C', 'C++'],
+    id: 'deployment',
+    num: '06',
+    title: 'Deployment & Tools',
+    icon: Terminal,
+    accent: '#8B5CF6',
+    tags: ['Git', 'GitHub', 'Vercel', 'Netlify', 'Jira'],
   },
 ];
 
 export const Services = () => {
-  const ref = useRef<HTMLElement>(null);
+  const [activeId, setActiveId] = useState<string>('all');
 
-  useEffect(() => {
-    const reduce = prefersReducedMotion();
-    if (!ref.current) return;
-
-    const ctx = gsap.context(() => {
-      // Section head
-      gsap.from('.skills-sec-num', {
-        x: -25, opacity: 0, duration: 0.5,
-        scrollTrigger: { trigger: '.skills-section-head', start: 'top 85%', once: true },
-      });
-      gsap.from('.skills-sec-title', {
-        y: 90, opacity: 0, clipPath: 'inset(0 0 100% 0)',
-        duration: 1.05, ease: 'expo.out',
-        scrollTrigger: { trigger: '.skills-section-head', start: 'top 85%', once: true },
-      });
-
-      if (!reduce) {
-        gsap.fromTo('.skills-intro', { y: 65, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.9, ease: 'expo.out',
-          scrollTrigger: { trigger: '.skills-intro', start: 'top 88%', once: true },
-        });
-        ref.current!.querySelectorAll<HTMLElement>('.skill-card').forEach(card => {
-          gsap.fromTo(card, { y: 65, opacity: 0 }, {
-            y: 0, opacity: 1, duration: 0.9, ease: 'expo.out',
-            scrollTrigger: { trigger: card, start: 'top 88%', once: true },
-          });
-        });
-      }
-
-      // 3D tilt + Glow on mousemove
-      const coarse = window.matchMedia('(pointer: coarse)').matches;
-      ref.current!.querySelectorAll<HTMLElement>('.skill-card').forEach(card => {
-        card.addEventListener('mousemove', (e: MouseEvent) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-          if (!reduce && !coarse) {
-            gsap.to(card, {
-              rotationY: (px - 0.5) * 10,
-              rotationX: -(py - 0.5) * 10,
-              y: -6,
-              background: '#1c1a17',
-              duration: 0.35,
-              ease: 'power2.out',
-              overwrite: 'auto',
-            });
-          }
-        });
-        card.addEventListener('mouseleave', () => {
-          if (!reduce && !coarse) {
-            gsap.to(card, {
-              rotationY: 0,
-              rotationX: 0,
-              y: 0,
-              background: 'var(--ink)',
-              duration: 0.55,
-              ease: 'elastic.out(1, 0.45)',
-              overwrite: 'auto',
-            });
-          }
-        });
-      });
-    }, ref);
-
-    return () => ctx.revert();
-  }, []);
+  const visibleCategories = activeId === 'all' ? TOOLBOX : TOOLBOX.filter((t) => t.id === activeId);
 
   return (
     <section
-      ref={ref}
       id="skills"
-      style={{ padding: '12vw 4vw', background: 'var(--ink)', color: 'var(--paper)', position: 'relative' }}
+      style={{
+        padding: '9vw 4vw',
+        background: 'var(--bg)',
+        color: 'var(--ice)',
+        position: 'relative',
+        borderBottom: '1px solid var(--line)',
+        overflow: 'hidden',
+      }}
     >
-      {/* Section head */}
+      {/* Header */}
       <div
-        className="skills-section-head"
-        style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 25, marginBottom: '8vw' }}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          gap: 30,
+          flexWrap: 'wrap',
+          marginBottom: 40,
+        }}
       >
-        <div
-          className="skills-sec-num"
-          style={{ font: '10px var(--mono)', color: 'var(--accent)', paddingTop: 10 }}
-        >
-          02
-        </div>
         <div>
-          <div style={{ font: '9px var(--mono)', color: '#8e8982', textTransform: 'uppercase', letterSpacing: '0.17em', marginBottom: 20 }}>
-            {'// toolbox'}
-          </div>
-          <h2
-            className="skills-sec-title"
+          <div
             style={{
-              font: '700 clamp(4rem, 11vw, 10rem)/0.75 var(--serif)',
-              letterSpacing: '-0.105em',
+              font: '500 10px var(--mono)',
+              color: 'var(--lime)',
               textTransform: 'uppercase',
-              margin: 0, maxWidth: 1000,
+              letterSpacing: '0.16em',
+              marginBottom: 14,
             }}
           >
-            Tools I<br />actually use.
+            {'// 04 — INTERACTIVE 3D TOOLBOX'}
+          </div>
+          <h2
+            style={{
+              font: '700 clamp(2.6rem, 5.5vw, 5.2rem)/0.9 var(--serif)',
+              letterSpacing: '-0.05em',
+              textTransform: 'uppercase',
+              margin: 0,
+            }}
+          >
+            My Digital <span style={{ color: 'var(--lime)' }}>Toolbox</span>
           </h2>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setActiveId('all')}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 999,
+              border: activeId === 'all' ? '1px solid var(--lime)' : '1px solid var(--line)',
+              background: activeId === 'all' ? 'var(--lime)' : 'rgba(14,19,32,0.7)',
+              color: activeId === 'all' ? '#080B12' : 'var(--ice)',
+              font: '500 10px var(--mono)',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+            }}
+          >
+            All Stack
+          </button>
+          {TOOLBOX.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveId(cat.id)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: 999,
+                border: activeId === cat.id ? `1px solid ${cat.accent}` : '1px solid var(--line)',
+                background: activeId === cat.id ? cat.accent : 'rgba(14,19,32,0.7)',
+                color: activeId === cat.id ? '#080B12' : 'var(--ice)',
+                font: '500 10px var(--mono)',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+              }}
+            >
+              {cat.title}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Two-column layout */}
+      {/* 3D Floating Skill Cards Grid */}
       <div
-        style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: '7vw' }}
-        className="skills-wrap"
+        className="toolbox-grid"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 20,
+          perspective: 1200,
+        }}
       >
-        <div
-          className="skills-intro"
-          style={{
-            font: '500 clamp(2.2rem, 4vw, 4.5rem)/0.95 var(--serif)',
-            letterSpacing: '-0.07em',
-          }}
-        >
-          Code is the foundation.
-          <br />
-          <span style={{ color: 'var(--accent)' }}>Motion is the feeling.</span>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: 1,
-            background: 'rgba(238,233,223,0.18)',
-            border: '1px solid rgba(238,233,223,0.18)',
-          }}
-          className="skills-grid"
-        >
-          {SKILLS.map(skill => (
-            <article
-              key={skill.num}
-              className="skill-card card-3d-tilt"
+        {visibleCategories.map((cat, idx) => {
+          const Icon = cat.icon;
+          return (
+            <motion.article
+              key={cat.id}
+              layout
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -8, rotateX: 3, rotateY: idx % 2 === 0 ? -3 : 3 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="glass-panel preserve-3d"
               style={{
-                background: 'var(--ink)',
-                minHeight: 250,
-                padding: 24,
-                position: 'relative',
-                overflow: 'hidden',
-                transition: '0.55s cubic-bezier(0.16,1,0.3,1)',
-                transformStyle: 'preserve-3d',
+                borderRadius: 20,
+                padding: 26,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: 245,
+                boxShadow: '0 22px 50px rgba(0,0,0,0.4)',
               }}
             >
-              {/* Cursor glow */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  width: 280, height: 280,
-                  borderRadius: '50%',
-                  left: 'var(--mx, 50%)',
-                  top: 'var(--my, 50%)',
-                  transform: 'translate(-50%, -50%)',
-                  background: 'radial-gradient(circle, rgba(241,91,42,0.18), transparent 68%)',
-                  opacity: 0,
-                  pointerEvents: 'none',
-                  transition: '0.25s',
-                }}
-                className="skill-glow"
-              />
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 22,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 12,
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: `${cat.accent}18`,
+                      border: `1px solid ${cat.accent}44`,
+                    }}
+                  >
+                    <Icon size={19} color={cat.accent} />
+                  </div>
+                  <span style={{ font: '500 10px var(--mono)', color: 'var(--slate)' }}>{cat.num}</span>
+                </div>
 
-              <span
-                style={{
-                  position: 'absolute', right: 18, top: 16,
-                  font: '9px var(--mono)', color: '#69645d',
-                }}
-              >
-                {skill.num}
-              </span>
+                <h3
+                  style={{
+                    font: '700 1.4rem var(--serif)',
+                    letterSpacing: '-0.03em',
+                    margin: '0 0 18px',
+                    color: 'var(--ice)',
+                  }}
+                >
+                  {cat.title}
+                </h3>
+              </div>
 
-              <h3
-                style={{
-                  font: '600 25px var(--serif)',
-                  letterSpacing: '-0.04em',
-                  margin: '0 0 80px',
-                  color: 'var(--paper)',
-                }}
-              >
-                {skill.title}
-              </h3>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, position: 'absolute', left: 24, right: 24, bottom: 22 }}>
-                {skill.tags.map(tag => (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                {cat.tags.map((tag) => (
                   <span
                     key={tag}
                     style={{
-                      padding: '8px 9px',
-                      border: '1px solid rgba(238,233,223,0.18)',
-                      font: '8px var(--mono)',
-                      textTransform: 'uppercase',
-                      color: '#b8b1a7',
+                      padding: '6px 11px',
+                      borderRadius: 999,
+                      border: '1px solid var(--line)',
+                      background: 'rgba(240,243,248,0.03)',
+                      font: '400 10px var(--mono)',
+                      color: 'var(--ice)',
                     }}
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </article>
-          ))}
-        </div>
+            </motion.article>
+          );
+        })}
       </div>
 
       <style>{`
-        .skill-card:hover .skill-glow { opacity: 1 !important; }
-        @media (max-width: 900px) {
-          .skills-wrap { grid-template-columns: 1fr !important; gap: 50px !important; }
-          .skills-grid { grid-template-columns: 1fr !important; }
-          .skills-section-head { grid-template-columns: 55px 1fr !important; }
+        @media (max-width: 980px) {
+          .toolbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         }
-        @media (max-width: 560px) {
-          .skills-section-head { grid-template-columns: 1fr !important; }
+        @media (max-width: 620px) {
+          .toolbox-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </section>
