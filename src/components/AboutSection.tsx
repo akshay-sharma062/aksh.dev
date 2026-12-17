@@ -1,7 +1,5 @@
 'use client';
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, MapPin, Briefcase, GraduationCap } from 'lucide-react';
+import { Briefcase, GraduationCap, MapPin } from 'lucide-react';
 import { experience } from '@/data/experience';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -12,11 +10,9 @@ const EDUCATION = [
 ];
 
 export const AboutSection = () => {
-  const [showTimeline, setShowTimeline] = useState(false);
-
   return (
     <section
-      id="about"
+      id="chapter-06"
       style={{
         padding: '9vw 4vw',
         position: 'relative',
@@ -32,6 +28,7 @@ export const AboutSection = () => {
           gridTemplateColumns: '1.15fr 0.85fr',
           gap: '5vw',
           alignItems: 'center',
+          marginBottom: 56,
         }}
       >
         <div>
@@ -44,86 +41,56 @@ export const AboutSection = () => {
               marginBottom: 16,
             }}
           >
-            {'// INDEPENDENT DEVELOPER · AKSH.DEV'}
+            {'// CHAPTER 06 — THE PERSON'}
           </div>
 
           <h2
             style={{
-              font: '700 clamp(2.6rem, 5.4vw, 5rem)/0.9 var(--serif)',
+              font: '700 clamp(2.5rem, 5.2vw, 4.8rem)/0.9 var(--serif)',
               letterSpacing: '-0.06em',
               textTransform: 'uppercase',
               margin: '0 0 26px',
               color: 'var(--ice)',
             }}
           >
-            THE MIND BEHIND
+            BEHIND EVERY CREATION,
             <br />
-            <span style={{ color: 'var(--accent)' }}>THE SYSTEMS.</span>
+            <span style={{ color: 'var(--accent)' }}>THERE&apos;S A CURIOSITY.</span>
           </h2>
 
-          <p style={{ fontSize: 16, lineHeight: 1.75, color: 'var(--ice)', maxWidth: 600, margin: '0 0 16px' }}>
-            I&apos;m Akshay Sharma, an independent developer and automation engineer based in Jaipur,
-            India. I combine full-stack architecture, creative 3D web engineering, Shopify craft,
-            and intelligent workflow automation to build digital products that feel alive.
+          <p style={{ fontSize: 16.5, lineHeight: 1.75, color: 'var(--ice)', maxWidth: 620, margin: '0 0 16px' }}>
+            I started with curiosity about how digital things work. That curiosity turned into an
+            interest in building websites and applications.
           </p>
 
-          <p style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--slate)', maxWidth: 600, margin: '0 0 28px' }}>
-            From custom Shopify storefronts and full-stack Next.js platforms to multi-client Meta Ads
-            reporting and Pabbly/Apps Script pipelines — every system is built for clarity, motion,
-            and measurable reliability.
+          <p style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--slate)', maxWidth: 620, margin: '0 0 26px' }}>
+            Over time, I started exploring immersive 3D experiences, full-stack engineering, and
+            automation systems. Today, I turn ideas into working digital experiences from Jaipur,
+            India.
           </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-            <span
-              className="glass-panel"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                borderRadius: 999,
-                font: '500 10px var(--mono)',
-                color: 'var(--ice)',
-              }}
-            >
-              <MapPin size={13} color="var(--accent)" />
-              JAIPUR, INDIA
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setShowTimeline((v) => !v)}
-              className="glass-panel"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                borderRadius: 999,
-                font: '500 10px var(--mono)',
-                color: 'var(--accent)',
-                borderColor: 'var(--accent)',
-                cursor: 'pointer',
-                textTransform: 'uppercase',
-              }}
-            >
-              {showTimeline ? 'Hide Background & Education' : 'View Experience & Education'}
-              <ChevronDown
-                size={14}
-                style={{
-                  transform: showTimeline ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.25s ease',
-                }}
-              />
-            </button>
-          </div>
+          <span
+            className="glass-panel"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 16px',
+              borderRadius: 999,
+              font: '500 10px var(--mono)',
+              color: 'var(--ice)',
+            }}
+          >
+            <MapPin size={13} color="var(--accent)" />
+            AKSHAY SHARMA · JAIPUR, INDIA
+          </span>
         </div>
 
-        {/* Abstract Circular Brand Composition */}
+        {/* Circular Architectural Frame */}
         <div
           style={{
             position: 'relative',
-            minHeight: 340,
+            minHeight: 300,
             display: 'grid',
             placeItems: 'center',
           }}
@@ -133,121 +100,82 @@ export const AboutSection = () => {
             aria-hidden="true"
             style={{
               position: 'absolute',
-              width: 300,
-              height: 300,
+              width: 280,
+              height: 280,
               borderRadius: '50%',
-              border: '1px dashed rgba(255, 77, 28, 0.4)',
+              border: '1px dashed rgba(255, 77, 28, 0.45)',
             }}
           />
           <div
             className="glass-panel"
             style={{
-              padding: '34px 30px',
-              borderRadius: 24,
+              padding: '30px 28px',
+              borderRadius: '50%',
+              width: 220,
+              height: 220,
               display: 'grid',
               placeItems: 'center',
-              gap: 18,
-              textAlign: 'center',
-              maxWidth: 320,
-              borderColor: 'rgba(255, 77, 28, 0.3)',
+              borderColor: 'rgba(255, 77, 28, 0.35)',
             }}
           >
-            <BrandLogo size={88} showText={false} />
-            <div style={{ font: '700 16px var(--serif)', letterSpacing: '-0.02em', color: 'var(--ice)' }}>
-              AKSH.DEV STUDIO
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 14,
-                width: '100%',
-                paddingTop: 14,
-                borderTop: '1px solid var(--line)',
-              }}
-            >
-              <div>
-                <div style={{ font: '700 1.4rem var(--serif)', color: 'var(--accent)' }}>8</div>
-                <div style={{ font: '400 8.5px var(--mono)', color: 'var(--slate)' }}>LIVE SITES</div>
-              </div>
-              <div>
-                <div style={{ font: '700 1.4rem var(--serif)', color: 'var(--accent)' }}>13+</div>
-                <div style={{ font: '400 8.5px var(--mono)', color: 'var(--slate)' }}>AUTOMATED</div>
-              </div>
-              <div>
-                <div style={{ font: '700 1.4rem var(--serif)', color: 'var(--accent)' }}>3</div>
-                <div style={{ font: '400 8.5px var(--mono)', color: 'var(--slate)' }}>ROLES</div>
-              </div>
-            </div>
+            <BrandLogo size={110} showText={false} />
           </div>
         </div>
       </div>
 
-      {/* Expandable Compact Experience & Education */}
-      <AnimatePresence>
-        {showTimeline && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            style={{ overflow: 'hidden', marginTop: 36 }}
-          >
-            <div
-              className="exp-edu-split"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1.35fr 0.85fr',
-                gap: 24,
-                paddingTop: 30,
-                borderTop: '1px solid var(--line)',
-              }}
-            >
-              <div style={{ display: 'grid', gap: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: '500 10px var(--mono)', color: 'var(--accent)' }}>
-                  <Briefcase size={14} />
-                  VERIFIED EXPERIENCE
-                </div>
-                {experience.map((job) => (
-                  <div key={job.id} className="glass-panel" style={{ borderRadius: 16, padding: 20 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                      <strong style={{ font: '700 15px var(--serif)', color: 'var(--ice)' }}>
-                        {job.role} · <span style={{ color: 'var(--accent)' }}>{job.company}</span>
-                      </strong>
-                      <span style={{ font: '400 10px var(--mono)', color: 'var(--slate)' }}>
-                        {job.start} — {job.end}
-                      </span>
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, color: 'var(--slate)' }}>
-                      {job.responsibilities.map((r) => (
-                        <li key={r}>{r}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+      {/* Cinematic Journey Timeline (Experience & Education) */}
+      <div
+        className="exp-edu-split"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1.35fr 0.85fr',
+          gap: 24,
+          paddingTop: 36,
+          borderTop: '1px solid var(--line)',
+        }}
+      >
+        <div style={{ display: 'grid', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: '500 10px var(--mono)', color: 'var(--accent)', letterSpacing: '0.14em' }}>
+            <Briefcase size={14} />
+            JOURNEY & EXPERIENCE
+          </div>
+          {experience.map((job) => (
+            <div key={job.id} className="glass-panel" style={{ borderRadius: 16, padding: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                <strong style={{ font: '700 15px var(--serif)', color: 'var(--ice)' }}>
+                  {job.role} · <span style={{ color: 'var(--accent)' }}>{job.company}</span>
+                </strong>
+                <span style={{ font: '400 10px var(--mono)', color: 'var(--slate)' }}>
+                  {job.start} — {job.end}
+                </span>
               </div>
-
-              <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: '500 10px var(--mono)', color: 'var(--accent2)' }}>
-                  <GraduationCap size={14} />
-                  EDUCATION
-                </div>
-                {EDUCATION.map((edu) => (
-                  <div key={edu.short} className="glass-panel" style={{ borderRadius: 16, padding: 18 }}>
-                    <div style={{ font: '700 10px var(--mono)', color: 'var(--accent)', marginBottom: 4 }}>
-                      {edu.short}
-                    </div>
-                    <div style={{ font: '600 14.5px var(--serif)', color: 'var(--ice)', marginBottom: 4 }}>
-                      {edu.degree}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--slate)' }}>{edu.institution}</div>
-                  </div>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, color: 'var(--slate)' }}>
+                {job.responsibilities.map((r) => (
+                  <li key={r}>{r}</li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </div>
+
+        <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: '500 10px var(--mono)', color: 'var(--accent2)', letterSpacing: '0.14em' }}>
+            <GraduationCap size={14} />
+            EDUCATION
+          </div>
+          {EDUCATION.map((edu) => (
+            <div key={edu.short} className="glass-panel" style={{ borderRadius: 16, padding: 18 }}>
+              <div style={{ font: '700 10px var(--mono)', color: 'var(--accent)', marginBottom: 4 }}>
+                {edu.short}
+              </div>
+              <div style={{ font: '600 14.5px var(--serif)', color: 'var(--ice)', marginBottom: 4 }}>
+                {edu.degree}
+              </div>
+              <div style={{ fontSize: 12.5, color: 'var(--slate)' }}>{edu.institution}</div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <style>{`
         @media (max-width: 960px) {

@@ -1,25 +1,24 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Sun, Moon } from 'lucide-react';
-import { prefersReducedMotion } from '@/lib/motion';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useTheme } from '@/components/ThemeProvider';
 
-const NAV_LINKS = [
-  { href: '#top', label: 'Experience' },
-  { href: '#work', label: 'Selected Work' },
-  { href: '#capabilities', label: 'Capabilities' },
-  { href: '#automation', label: 'Systems' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
+const CHAPTERS = [
+  { href: '#chapter-01', num: '01', label: 'Beginning' },
+  { href: '#chapter-02', num: '02', label: 'Mind' },
+  { href: '#chapter-03', num: '03', label: 'Craft' },
+  { href: '#chapter-04', num: '04', label: 'Proof' },
+  { href: '#chapter-05', num: '05', label: 'System' },
+  { href: '#chapter-06', num: '06', label: 'Person' },
+  { href: '#chapter-07', num: '07', label: 'Next' },
 ];
 
 export const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeHref, setActiveHref] = useState('#top');
+  const [activeIdx, setActiveIdx] = useState(0);
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -29,51 +28,23 @@ export const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(Boolean) as Element[];
-    if (!sections.length) return;
+    const els = CHAPTERS.map((c) => document.querySelector(c.href)).filter(Boolean) as Element[];
+    if (!els.length) return;
 
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveHref(`#${entry.target.id}`);
+          if (entry.isIntersecting) {
+            const idx = CHAPTERS.findIndex((c) => c.href === `#${entry.target.id}`);
+            if (idx !== -1) setActiveIdx(idx);
+          }
         });
       },
-      { rootMargin: '-40% 0px -50% 0px' }
+      { rootMargin: '-40% 0px -45% 0px' }
     );
 
-    sections.forEach((s) => io.observe(s));
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    if (coarse || prefersReducedMotion()) return;
-
-    const btns = document.querySelectorAll<HTMLElement>('.magnetic');
-    const cleanups: (() => void)[] = [];
-
-    btns.forEach((el) => {
-      const onMove = (e: MouseEvent) => {
-        const r = el.getBoundingClientRect();
-        gsap.to(el, {
-          x: (e.clientX - r.left - r.width / 2) * 0.2,
-          y: (e.clientY - r.top - r.height / 2) * 0.2,
-          duration: 0.3,
-          ease: 'power2.out',
-        });
-      };
-      const onLeave = () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.35)' });
-      };
-      el.addEventListener('mousemove', onMove);
-      el.addEventListener('mouseleave', onLeave);
-      cleanups.push(() => {
-        el.removeEventListener('mousemove', onMove);
-        el.removeEventListener('mouseleave', onLeave);
-      });
-    });
-
-    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   return (
@@ -84,12 +55,12 @@ export const Navbar = () => {
           top: scrolled ? 12 : 0,
           left: scrolled ? '3vw' : 0,
           right: scrolled ? '3vw' : 0,
-          height: scrolled ? 60 : 72,
+          height: scrolled ? 58 : 70,
           zIndex: 8000,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: scrolled ? '0 20px' : '0 4vw',
+          padding: scrolled ? '0 18px' : '0 4vw',
           borderRadius: scrolled ? 999 : 0,
           border: scrolled ? '1px solid var(--line)' : '1px solid transparent',
           borderBottom: '1px solid var(--line)',
@@ -100,36 +71,51 @@ export const Navbar = () => {
           transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        <a href="#top" aria-label="AKSH.DEV Home">
+        <a href="#chapter-01" aria-label="AKSH.DEV — The Story of Creation">
           <BrandLogo size={34} showText />
         </a>
 
-        <nav className="desktop-nav" aria-label="Primary Navigation" style={{ display: 'flex', gap: 4 }}>
-          {NAV_LINKS.map((link) => {
-            const active = activeHref === link.href;
+        {/* Chapter Jump Bar */}
+        <nav className="desktop-nav" aria-label="Story Chapters" style={{ display: 'flex', gap: 3 }}>
+          {CHAPTERS.map((ch, idx) => {
+            const active = activeIdx === idx;
             return (
               <a
-                key={link.href}
-                href={link.href}
+                key={ch.href}
+                href={ch.href}
                 className="studio-nav-link"
                 style={{
-                  padding: '7px 12px',
+                  padding: '6px 11px',
                   borderRadius: 999,
-                  font: '500 10px var(--mono)',
-                  letterSpacing: '0.11em',
+                  font: '500 9.5px var(--mono)',
+                  letterSpacing: '0.1em',
                   textTransform: 'uppercase',
                   color: active ? '#FFFFFF' : 'var(--slate)',
                   background: active ? 'var(--accent)' : 'transparent',
                   transition: 'color 0.25s, background 0.25s',
                 }}
               >
-                {link.label}
+                <span style={{ opacity: 0.7, marginRight: 4 }}>{ch.num}</span>
+                {ch.label}
               </a>
             );
           })}
         </nav>
 
+        {/* Chapter Progress + Theme Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span
+            className="chapter-readout"
+            style={{
+              font: '500 10px var(--mono)',
+              letterSpacing: '0.14em',
+              color: 'var(--accent)',
+              paddingRight: 4,
+            }}
+          >
+            CH {CHAPTERS[activeIdx]?.num || '01'} / 07
+          </span>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -153,7 +139,7 @@ export const Navbar = () => {
           <button
             type="button"
             className="mobile-menu-btn"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileOpen ? 'Close chapters menu' : 'Open chapters menu'}
             onClick={() => setMobileOpen((v) => !v)}
             style={{
               display: 'none',
@@ -189,22 +175,22 @@ export const Navbar = () => {
               flexDirection: 'column',
               justifyContent: 'center',
               padding: '90px 8vw 40px',
-              gap: 14,
+              gap: 12,
             }}
           >
-            {NAV_LINKS.map((link, i) => (
+            {CHAPTERS.map((ch, i) => (
               <motion.a
-                key={link.href}
-                href={link.href}
+                key={ch.href}
+                href={ch.href}
                 initial={{ opacity: 0, x: -24 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.08 + i * 0.04 }}
+                transition={{ delay: 0.06 + i * 0.04 }}
                 onClick={() => setMobileOpen(false)}
                 style={{
-                  font: '700 clamp(2rem, 8vw, 3.2rem)/1.1 var(--serif)',
+                  font: '700 clamp(1.8rem, 7.5vw, 2.8rem)/1.1 var(--serif)',
                   letterSpacing: '-0.05em',
                   textTransform: 'uppercase',
-                  color: activeHref === link.href ? 'var(--accent)' : 'var(--ice)',
+                  color: activeIdx === i ? 'var(--accent)' : 'var(--ice)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -212,8 +198,8 @@ export const Navbar = () => {
                   borderBottom: '1px solid var(--line)',
                 }}
               >
-                <span>{link.label}</span>
-                <span style={{ font: '10px var(--mono)', color: 'var(--slate)' }}>0{i + 1}</span>
+                <span>{ch.label}</span>
+                <span style={{ font: '10px var(--mono)', color: 'var(--slate)' }}>CH {ch.num}</span>
               </motion.a>
             ))}
           </motion.div>
@@ -224,9 +210,12 @@ export const Navbar = () => {
         .studio-nav-link:hover {
           color: var(--accent) !important;
         }
-        @media (max-width: 1024px) {
+        @media (max-width: 1080px) {
           .desktop-nav { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
+        }
+        @media (max-width: 560px) {
+          .chapter-readout { display: none !important; }
         }
       `}</style>
     </>

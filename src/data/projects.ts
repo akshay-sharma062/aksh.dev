@@ -9,6 +9,7 @@ export type ProjectFilter =
 export type Project = {
   id: string;
   title: string;
+  storyIntro: string;
   category: string;
   filterGroup: Exclude<ProjectFilter, 'All'>;
   year: string;
@@ -25,6 +26,7 @@ export const projects: Project[] = [
   {
     id: 'project-01',
     title: 'MediCare',
+    storyIntro: 'Making healthcare appointments simpler.',
     category: 'Healthcare / Full Stack Application',
     filterGroup: 'Full Stack',
     year: '2026',
@@ -40,6 +42,7 @@ export const projects: Project[] = [
   {
     id: 'project-02',
     title: 'Soumya Enterprises',
+    storyIntro: 'Giving an industrial business a stronger digital presence.',
     category: 'Business Website / Industrial Manufacturing',
     filterGroup: 'Business',
     year: '2026',
@@ -55,6 +58,7 @@ export const projects: Project[] = [
   {
     id: 'project-03',
     title: 'Smart Municipal Operations Platform',
+    storyIntro: 'Connecting people, vehicles, and operations through technology.',
     category: 'Full Stack / Smart Operations Platform',
     filterGroup: 'Full Stack',
     year: '2026',
@@ -70,6 +74,7 @@ export const projects: Project[] = [
   {
     id: 'project-04',
     title: 'VOLT Energy',
+    storyIntro: 'Turning a product idea into an immersive digital experience.',
     category: 'Creative Development / 3D Interactive Website',
     filterGroup: 'Interactive Web',
     year: '2026',
@@ -85,6 +90,7 @@ export const projects: Project[] = [
   {
     id: 'project-05',
     title: 'Imperial Essence',
+    storyIntro: 'Crafting a luxury fragrance storefront with custom Liquid motion.',
     category: 'Shopify / E-Commerce',
     filterGroup: 'E-Commerce',
     year: '2026',
@@ -100,6 +106,7 @@ export const projects: Project[] = [
   {
     id: 'project-06',
     title: 'Hungry Tiger',
+    storyIntro: 'Bringing bold culinary storytelling to a responsive digital table.',
     category: 'Brand & Product Experience',
     filterGroup: 'Interactive Web',
     year: '2026',
@@ -115,6 +122,7 @@ export const projects: Project[] = [
   {
     id: 'project-07',
     title: 'VMF Technologies / Dazzled Experiences',
+    storyIntro: 'Translating space-age intelligence into scroll-choreographed storytelling.',
     category: 'Marketing / Landing Page',
     filterGroup: 'Interactive Web',
     year: '2026',
@@ -130,6 +138,7 @@ export const projects: Project[] = [
   {
     id: 'project-08',
     title: 'Musicacade',
+    storyIntro: 'Building an interactive music academy experience on the modern web.',
     category: 'Interactive Web Application',
     filterGroup: 'Full Stack',
     year: '2026',

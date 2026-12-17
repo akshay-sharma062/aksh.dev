@@ -6,38 +6,38 @@ import { Compass, Layers, Box, ShoppingBag, Workflow } from 'lucide-react';
 const CAPABILITIES = [
   {
     num: '01',
-    title: 'DIGITAL EXPERIENCES',
+    title: 'FRONTEND ENGINEERING',
     icon: Compass,
-    description: 'Interactive websites, creative development, and immersive storytelling.',
-    tags: ['Creative UI', 'Interactive Web', 'Editorial Systems'],
+    description: 'Crafting responsive, accessible interfaces with crisp typography and fluid layouts.',
+    tags: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'],
   },
   {
     num: '02',
-    title: 'FULL STACK ENGINEERING',
+    title: 'BACKEND ENGINEERING',
     icon: Layers,
-    description: 'Modern applications, APIs, databases, and scalable architectures.',
-    tags: ['Next.js', 'React', 'TypeScript', 'Node.js', 'MongoDB'],
+    description: 'Building reliable APIs, authentication flows, and scalable data architectures.',
+    tags: ['Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'REST APIs', 'JWT', 'MySQL'],
   },
   {
     num: '03',
-    title: 'CREATIVE 3D & MOTION',
+    title: '3D & MOTION',
     icon: Box,
-    description: 'Three.js, GSAP, ScrollTrigger, WebGL, and interactive animations.',
-    tags: ['Three.js', 'GSAP', 'ScrollTrigger', 'WebGL', 'Framer Motion'],
+    description: 'Turning static pages into spatial, scroll-choreographed WebGL and GSAP experiences.',
+    tags: ['Three.js', 'GSAP', 'ScrollTrigger', 'Framer Motion', 'Figma'],
   },
   {
     num: '04',
-    title: 'E-COMMERCE ENGINEERING',
+    title: 'SHOPIFY DEVELOPMENT',
     icon: ShoppingBag,
-    description: 'Shopify, Liquid, custom storefronts, and conversion-focused experiences.',
-    tags: ['Shopify', 'Liquid', 'Custom Sections', 'Performance'],
+    description: 'Custom storefronts, Liquid sections, and conversion-focused e-commerce craft.',
+    tags: ['Shopify', 'Shopify Liquid', 'Custom Sections', 'Performance'],
   },
   {
     num: '05',
-    title: 'INTELLIGENT AUTOMATION',
+    title: 'AUTOMATION ENGINEERING',
     icon: Workflow,
-    description: 'Apps Script, Pabbly, APIs, webhooks, and automated business workflows.',
-    tags: ['Apps Script', 'Pabbly Connect', 'Meta Ads API', 'Webhooks'],
+    description: 'Connecting APIs, webhooks, and scripts so business operations run autonomously.',
+    tags: ['Google Apps Script', 'Pabbly Connect', 'Google Sheets', 'Meta Ads API', 'Webhooks'],
   },
 ];
 
@@ -46,7 +46,7 @@ export const Services = () => {
 
   return (
     <section
-      id="capabilities"
+      id="chapter-03"
       style={{
         padding: '9vw 4vw',
         background: 'transparent',
@@ -66,18 +66,24 @@ export const Services = () => {
             marginBottom: 14,
           }}
         >
-          {'// SCENE 03B — CAPABILITIES'}
+          {'// CHAPTER 03 — THE CRAFT'}
         </div>
         <h2
           style={{
-            font: '700 clamp(2.8rem, 6vw, 5.8rem)/0.88 var(--serif)',
+            font: '700 clamp(2.8rem, 6.2vw, 5.8rem)/0.88 var(--serif)',
             letterSpacing: '-0.06em',
             textTransform: 'uppercase',
-            margin: 0,
+            margin: '0 0 18px',
           }}
         >
-          ENGINEERED TO <span style={{ color: 'var(--accent)' }}>CREATE.</span>
+          IDEAS DESERVE
+          <br />
+          <span style={{ color: 'var(--accent)' }}>TO BE BUILT.</span>
         </h2>
+        <p style={{ maxWidth: 560, fontSize: 15, lineHeight: 1.7, color: 'var(--slate)', margin: 0 }}>
+          Over time, curiosity became craft — exploring how wireframes, code, 3D geometry, and
+          automation lock together into real systems.
+        </p>
       </div>
 
       <div style={{ display: 'grid', gap: 14, perspective: 1200 }}>
@@ -96,14 +102,12 @@ export const Services = () => {
                 borderRadius: 20,
                 padding: '26px 30px',
                 display: 'grid',
-                gridTemplateColumns: '80px 1.2fr 1.4fr auto',
+                gridTemplateColumns: '74px 1.2fr 1.4fr auto',
                 alignItems: 'center',
                 gap: 24,
                 cursor: 'pointer',
                 borderColor: active ? 'var(--accent)' : 'var(--line)',
                 boxShadow: active ? '0 0 42px rgba(255, 77, 28, 0.14)' : 'var(--shadow-card)',
-                position: 'relative',
-                overflow: 'hidden',
               }}
             >
               <span style={{ font: '700 1.6rem var(--serif)', color: active ? 'var(--accent)' : 'var(--slate)' }}>
@@ -113,9 +117,9 @@ export const Services = () => {
               <div>
                 <h3
                   style={{
-                    font: '700 clamp(1.25rem, 2.2vw, 1.85rem) var(--serif)',
+                    font: '700 clamp(1.2rem, 2.1vw, 1.75rem) var(--serif)',
                     letterSpacing: '-0.03em',
-                    margin: '0 0 6px',
+                    margin: '0 0 8px',
                     color: 'var(--ice)',
                   }}
                 >
@@ -143,11 +147,10 @@ export const Services = () => {
                 {cap.description}
               </p>
 
-              {/* 3D Interactive Ring Element */}
               <div
                 style={{
-                  width: 54,
-                  height: 54,
+                  width: 52,
+                  height: 52,
                   borderRadius: '50%',
                   display: 'grid',
                   placeItems: 'center',
@@ -166,12 +169,8 @@ export const Services = () => {
 
       <style>{`
         @media (max-width: 960px) {
-          .cap-row {
-            grid-template-columns: 48px 1fr auto !important;
-          }
-          .cap-row > p {
-            grid-column: 1 / -1;
-          }
+          .cap-row { grid-template-columns: 48px 1fr auto !important; }
+          .cap-row > p { grid-column: 1 / -1; }
         }
       `}</style>
     </section>

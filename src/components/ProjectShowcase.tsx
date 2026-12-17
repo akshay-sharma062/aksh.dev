@@ -102,7 +102,7 @@ export const ProjectShowcase = () => {
   return (
     <section
       ref={sectionRef}
-      id="work"
+      id="chapter-04"
       style={{
         padding: '7vw 4vw 6vw',
         background: 'transparent',
@@ -133,17 +133,19 @@ export const ProjectShowcase = () => {
               marginBottom: 12,
             }}
           >
-            {'// SCENE 03 — CURATED PROJECT EXHIBITION'}
+            {'// CHAPTER 04 — THE PROOF'}
           </div>
           <h2
             style={{
-              font: '700 clamp(2.8rem, 6vw, 5.8rem)/0.88 var(--serif)',
+              font: '700 clamp(2.5rem, 5.4vw, 5.2rem)/0.88 var(--serif)',
               letterSpacing: '-0.06em',
               textTransform: 'uppercase',
               margin: 0,
             }}
           >
-            Selected <span style={{ color: 'var(--accent)' }}>Work</span>
+            NOT JUST CONCEPTS.
+            <br />
+            <span style={{ color: 'var(--accent)' }}>REAL THINGS, BUILT TO WORK.</span>
           </h2>
         </div>
 
@@ -318,12 +320,15 @@ export const ProjectShowcase = () => {
                             font: '700 clamp(1.8rem, 2.8vw, 2.7rem)/0.98 var(--serif)',
                             letterSpacing: '-0.04em',
                             textTransform: 'uppercase',
-                            margin: '0 0 14px',
+                            margin: '0 0 10px',
                             color: 'var(--ice)',
                           }}
                         >
                           {project.title}
                         </h3>
+                        <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--accent)', margin: '0 0 10px' }}>
+                          &ldquo;{project.storyIntro}&rdquo;
+                        </p>
                         <p style={{ fontSize: 13.5, lineHeight: 1.68, color: 'var(--slate)', margin: '0 0 20px' }}>
                           {project.description}
                         </p>
@@ -452,12 +457,15 @@ export const ProjectShowcase = () => {
                             font: '700 clamp(1.85rem, 3vw, 2.85rem)/0.96 var(--serif)',
                             letterSpacing: '-0.04em',
                             textTransform: 'uppercase',
-                            margin: '0 0 14px',
+                            margin: '0 0 10px',
                             color: 'var(--ice)',
                           }}
                         >
                           {project.title}
                         </h3>
+                        <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--accent)', margin: '0 0 10px' }}>
+                          &ldquo;{project.storyIntro}&rdquo;
+                        </p>
                         <p style={{ fontSize: 13.5, lineHeight: 1.68, color: 'var(--slate)', margin: 0 }}>
                           {project.description}
                         </p>

@@ -41,7 +41,7 @@ export const ContactForm = () => {
 
   return (
     <section
-      id="contact"
+      id="chapter-07"
       style={{
         minHeight: '92svh',
         padding: '9vw 4vw',
@@ -63,7 +63,7 @@ export const ContactForm = () => {
             marginBottom: 16,
           }}
         >
-          {'// SCENE 05 — FINAL CONVERGENCE'}
+          {'// CHAPTER 07 — THE NEXT CHAPTER'}
         </div>
 
         <h2
@@ -74,13 +74,13 @@ export const ContactForm = () => {
             margin: '0 0 18px',
           }}
         >
-          LET&apos;S CREATE
+          THE NEXT STORY
           <br />
-          <span style={{ color: 'var(--accent)' }}>SOMETHING UNEXPECTED.</span>
+          <span style={{ color: 'var(--accent)' }}>COULD BE OURS.</span>
         </h2>
 
         <p style={{ fontSize: 15.5, lineHeight: 1.7, color: 'var(--slate)', maxWidth: 540, margin: '0 0 28px' }}>
-          Open to exciting projects, freelance collaborations, and full-time opportunities.
+          Have an idea? Let&apos;s turn it into something real.
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 30 }}>
@@ -260,7 +260,7 @@ export const ContactForm = () => {
             }}
           >
             <Send size={14} />
-            {status === 'sending' ? 'Sending...' : 'START A PROJECT'}
+            {status === 'sending' ? 'Sending...' : 'START A CONVERSATION'}
           </button>
         </form>
       </div>

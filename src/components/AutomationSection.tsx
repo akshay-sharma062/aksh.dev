@@ -167,7 +167,7 @@ export const AutomationSection = () => {
 
   return (
     <section
-      id="automation"
+      id="chapter-05"
       style={{
         padding: '9vw 4vw',
         background: 'transparent',
@@ -206,7 +206,7 @@ export const AutomationSection = () => {
             }}
           >
             <Activity size={13} />
-            SCENE 04 — SYSTEMS ENGINEERING LAB
+            CHAPTER 05 — THE SYSTEM
           </div>
 
           <h2
@@ -218,9 +218,9 @@ export const AutomationSection = () => {
               maxWidth: 960,
             }}
           >
-            BEYOND INTERFACES.
+            MAKE TECHNOLOGY
             <br />
-            <span style={{ color: 'var(--lime)' }}>INTO INTELLIGENT SYSTEMS.</span>
+            <span style={{ color: 'var(--lime)' }}>WORK BEYOND THE SCREEN.</span>
           </h2>
         </div>
 
