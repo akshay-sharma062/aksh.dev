@@ -90,36 +90,30 @@ export const StoryWorldStage = () => {
     const metallicMat = track(
       new THREE.MeshPhysicalMaterial({
         color: '#EAE6DF',
-        metalness: 0.94,
-        roughness: 0.12,
+        metalness: 0.9,
+        roughness: 0.15,
         clearcoat: 1.0,
         clearcoatRoughness: 0.08,
         envMapIntensity: 1.35,
+        side: THREE.DoubleSide,
       })
     );
 
-    // Metallic Electric Orange slash material
+    // Metallic Electric Orange slash material (paper-thin double-sided)
     const orangeMetalMat = track(
       new THREE.MeshPhysicalMaterial({
         color: '#FF4D1C',
         emissive: '#FF4D1C',
         emissiveIntensity: 0.35,
-        metalness: 0.78,
-        roughness: 0.16,
+        metalness: 0.72,
+        roughness: 0.18,
         clearcoat: 1.0,
         envMapIntensity: 1.2,
+        side: THREE.DoubleSide,
       })
     );
 
-    const extrudeOpts: THREE.ExtrudeGeometryOptions = {
-      depth: 0.24,
-      bevelEnabled: true,
-      bevelThickness: 0.025,
-      bevelSize: 0.022,
-      bevelSegments: 4,
-    };
-
-    // Exact sleek AK monogram proportions from aksh-logo.jpg (no rings, no circles)
+    // Exact sleek AK monogram proportions from aksh-logo.jpg (paper-thin, no rings, no circles)
     const aChevronShape = makeShape([
       [-1.78, -0.78],
       [-0.58, 0.88],
@@ -179,8 +173,7 @@ export const StoryWorldStage = () => {
     ];
 
     const pieces = pieceDefs.map((def) => {
-      const geo = track(new THREE.ExtrudeGeometry(def.shape, extrudeOpts));
-      geo.translate(0, 0, -extrudeOpts.depth! / 2);
+      const geo = track(new THREE.ShapeGeometry(def.shape));
       const mesh = new THREE.Mesh(geo, def.mat);
       akGroup.add(mesh);
       return { mesh, explodeDir: def.explodeDir, rotSpeed: def.rotSpeed };
