@@ -17,6 +17,106 @@ function makeShape(pts: [number, number][]): THREE.Shape {
   return s;
 }
 
+type TornShard = {
+  mesh: THREE.Mesh;
+  baseCenter: THREE.Vector3;
+  explodeDir: THREE.Vector3;
+  rotSpeed: THREE.Vector3;
+  tearThreshold: number;
+  flutterPhase: number;
+};
+
+// Subdivides a ShapeGeometry into seamless torn-paper triangular shards (each centered at origin)
+function buildPaperShards(
+  shape: THREE.Shape,
+  material: THREE.Material,
+  parent: THREE.Group,
+  disposables: { dispose: () => void }[],
+  seedOffset: number
+): TornShard[] {
+  const baseGeo = new THREE.ShapeGeometry(shape);
+  const nonIdx = baseGeo.index ? baseGeo.toNonIndexed() : baseGeo;
+  const pos = nonIdx.attributes.position as THREE.BufferAttribute;
+  const result: TornShard[] = [];
+
+  for (let i = 0; i < pos.count; i += 3) {
+    const a = new THREE.Vector3().fromBufferAttribute(pos, i);
+    const b = new THREE.Vector3().fromBufferAttribute(pos, i + 1);
+    const c = new THREE.Vector3().fromBufferAttribute(pos, i + 2);
+
+    // Asymmetric inner tear point so shards look like natural torn paper while fitting 100% flush
+    const wA = 0.25 + ((i * 7 + seedOffset) % 5) * 0.06;
+    const wB = 0.25 + ((i * 11 + seedOffset) % 5) * 0.06;
+    const wC = Math.max(0.15, 1 - wA - wB);
+    const tearPt = new THREE.Vector3()
+      .addScaledVector(a, wA)
+      .addScaledVector(b, wB)
+      .addScaledVector(c, wC);
+
+    const subTris: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [
+      [a, b, tearPt],
+      [b, c, tearPt],
+      [c, a, tearPt],
+    ];
+
+    subTris.forEach((tri, subIdx) => {
+      const center = new THREE.Vector3()
+        .add(tri[0])
+        .add(tri[1])
+        .add(tri[2])
+        .divideScalar(3);
+
+      const shardGeo = new THREE.BufferGeometry();
+      const verts = new Float32Array([
+        tri[0].x - center.x,
+        tri[0].y - center.y,
+        0,
+        tri[1].x - center.x,
+        tri[1].y - center.y,
+        0,
+        tri[2].x - center.x,
+        tri[2].y - center.y,
+        0,
+      ]);
+      const normals = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]);
+      shardGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      shardGeo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      disposables.push(shardGeo);
+
+      const mesh = new THREE.Mesh(shardGeo, material);
+      mesh.position.copy(center);
+      parent.add(mesh);
+
+      const idxSeed = i + subIdx + seedOffset;
+      const angle = Math.atan2(center.y, center.x) + ((idxSeed % 5) - 2) * 0.18;
+      const radialSpeed = 1.6 + (idxSeed % 6) * 0.45;
+      const zBurst = ((idxSeed % 2 === 0 ? 1 : -1) * (0.8 + (idxSeed % 4) * 0.55));
+
+      result.push({
+        mesh,
+        baseCenter: center,
+        explodeDir: new THREE.Vector3(
+          Math.cos(angle) * radialSpeed,
+          Math.sin(angle) * radialSpeed - 0.25,
+          zBurst
+        ),
+        rotSpeed: new THREE.Vector3(
+          ((idxSeed % 5) - 2) * 0.9 + 0.5,
+          ((idxSeed % 7) - 3) * 0.85,
+          ((idxSeed % 3) - 1) * 1.15
+        ),
+        // Staggered paper-tear threshold (0.0 to 0.35) so pieces rip sequentially like tearing paper
+        tearThreshold: ((center.x + 1.8) / 3.6) * 0.28 + (subIdx * 0.03),
+        flutterPhase: idxSeed * 0.7,
+      });
+    });
+  }
+
+  baseGeo.dispose();
+  if (nonIdx !== baseGeo) nonIdx.dispose();
+  return result;
+}
+
 export const StoryWorldStage = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
@@ -52,7 +152,6 @@ export const StoryWorldStage = () => {
 
     const scene = new THREE.Scene();
 
-    // Procedural Studio Environment for genuine metallic reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
@@ -86,7 +185,6 @@ export const StoryWorldStage = () => {
     akGroup.position.set(isMobile ? 0 : 2.0, 0, 0);
     scene.add(akGroup);
 
-    // High-gloss metallic chrome material
     const metallicMat = track(
       new THREE.MeshPhysicalMaterial({
         color: '#EAE6DF',
@@ -99,7 +197,6 @@ export const StoryWorldStage = () => {
       })
     );
 
-    // Metallic Electric Orange slash material (paper-thin double-sided)
     const orangeMetalMat = track(
       new THREE.MeshPhysicalMaterial({
         color: '#FF4D1C',
@@ -113,7 +210,6 @@ export const StoryWorldStage = () => {
       })
     );
 
-    // Exact sleek AK monogram proportions from aksh-logo.jpg (paper-thin, no rings, no circles)
     const aChevronShape = makeShape([
       [-1.78, -0.78],
       [-0.58, 0.88],
@@ -145,39 +241,13 @@ export const StoryWorldStage = () => {
       [1.2, -0.78],
     ]);
 
-    const pieceDefs = [
-      {
-        shape: aChevronShape,
-        mat: metallicMat,
-        explodeDir: new THREE.Vector3(-1.8, 1.1, 1.4),
-        rotSpeed: new THREE.Vector3(0.7, -1.1, 0.5),
-      },
-      {
-        shape: aSlashShape,
-        mat: orangeMetalMat,
-        explodeDir: new THREE.Vector3(-0.9, -1.7, 2.2),
-        rotSpeed: new THREE.Vector3(1.3, 0.9, -1.0),
-      },
-      {
-        shape: kTopShape,
-        mat: metallicMat,
-        explodeDir: new THREE.Vector3(2.0, 1.4, 1.3),
-        rotSpeed: new THREE.Vector3(-0.7, -1.2, 0.8),
-      },
-      {
-        shape: kBottomShape,
-        mat: metallicMat,
-        explodeDir: new THREE.Vector3(2.2, -1.5, -1.1),
-        rotSpeed: new THREE.Vector3(1.0, 0.8, -0.9),
-      },
+    // Generates 30+ seamless paper-thin shards (well above 20 pieces)
+    const allShards: TornShard[] = [
+      ...buildPaperShards(aChevronShape, metallicMat, akGroup, disposables, 1),
+      ...buildPaperShards(aSlashShape, orangeMetalMat, akGroup, disposables, 17),
+      ...buildPaperShards(kTopShape, metallicMat, akGroup, disposables, 31),
+      ...buildPaperShards(kBottomShape, metallicMat, akGroup, disposables, 47),
     ];
-
-    const pieces = pieceDefs.map((def) => {
-      const geo = track(new THREE.ShapeGeometry(def.shape));
-      const mesh = new THREE.Mesh(geo, def.mat);
-      akGroup.add(mesh);
-      return { mesh, explodeDir: def.explodeDir, rotSpeed: def.rotSpeed };
-    });
 
     const state = {
       spread: 0,
@@ -261,20 +331,24 @@ export const StoryWorldStage = () => {
       camera.position.z = state.camZ;
 
       if (!reduce) {
-        akGroup.rotation.y = pointer.x * 0.34 + Math.sin(t * 0.5) * 0.1;
-        akGroup.rotation.x = pointer.y * 0.2 + Math.cos(t * 0.4) * 0.06;
+        akGroup.rotation.y = pointer.x * 0.34 + Math.sin(t * 0.5) * 0.08;
+        akGroup.rotation.x = pointer.y * 0.2 + Math.cos(t * 0.4) * 0.05;
 
-        pieces.forEach((p, idx) => {
-          const floatWave = state.spread > 0.03 ? Math.sin(t * 1.15 + idx) * 0.14 * state.spread : 0;
-          p.mesh.position.set(
-            p.explodeDir.x * state.spread,
-            p.explodeDir.y * state.spread + floatWave,
-            p.explodeDir.z * state.spread
+        allShards.forEach((s) => {
+          // Staggered paper-tear progress so shards rip & flutter progressively
+          const localSpread = Math.max(0, (state.spread - s.tearThreshold) / Math.max(0.25, 1 - s.tearThreshold));
+          const flutter = localSpread > 0.02 ? Math.sin(t * 2.1 + s.flutterPhase) * 0.16 * localSpread : 0;
+          const flutterRot = localSpread > 0.02 ? Math.cos(t * 1.9 + s.flutterPhase) * 0.22 * localSpread : 0;
+
+          s.mesh.position.set(
+            s.baseCenter.x + s.explodeDir.x * localSpread,
+            s.baseCenter.y + s.explodeDir.y * localSpread + flutter,
+            s.baseCenter.z + s.explodeDir.z * localSpread
           );
-          p.mesh.rotation.set(
-            p.rotSpeed.x * state.spread,
-            p.rotSpeed.y * state.spread,
-            p.rotSpeed.z * state.spread
+          s.mesh.rotation.set(
+            s.rotSpeed.x * localSpread + flutterRot,
+            s.rotSpeed.y * localSpread,
+            s.rotSpeed.z * localSpread
           );
         });
       }
