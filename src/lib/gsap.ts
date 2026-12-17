@@ -12,13 +12,13 @@ if (typeof window !== 'undefined') {
  * It ensures animations are scoped and cleaned up on unmount.
  * Pass a callback that receives the context to define animations.
  */
-export const useGSAP = (callback: (ctx: gsap.core.Context) => void) => {
+export const useGSAP = (callback: (ctx: gsap.Context) => void) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!ref.current) return;
     const ctx = gsap.context(() => {
-      callback(gsap);
+      callback(ctx);
     }, ref);
     return () => ctx.revert();
   }, [callback]);

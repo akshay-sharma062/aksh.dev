@@ -1,31 +1,295 @@
 @import "tailwindcss";
 
-/* ── Custom theme tokens (Tailwind v4) ── */
+/* ─── Reference Design Tokens ─── */
 @theme {
-  /* Colors */
-  --color-background: #0A0A0A;
-  --color-primary: #F4F1EA;
-  --color-secondary: #A7A39B;
-  --color-accent: #B4FF39;
-  --color-border: rgba(244,241,234,0.15);
+  /* Paper / background palette */
+  --color-paper:      #EEE9DF;
+  --color-paper2:     #E4DED2;
 
-  /* Font families */
-  --font-heading: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Ink / text */
+  --color-ink:        #151412;
+  --color-muted:      #777169;
+
+  /* Accents */
+  --color-accent:     #F15B2A;
+  --color-accent2:    #FF9C72;
+  --color-blue:       #304BFF;
+
+  /* Border */
+  --color-line:       rgba(21,20,18,0.15);
+
+  /* Typography */
+  --font-heading:     'Space Grotesk', sans-serif;
+  --font-body:        'Manrope', sans-serif;
+  --font-mono:        'DM Mono', monospace;
 
   /* Breakpoints */
-  --breakpoint-xs: 375px;
-  --breakpoint-sm: 430px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1440px;
+  --breakpoint-sm:    560px;
+  --breakpoint-md:    900px;
+  --breakpoint-lg:    1200px;
+  --breakpoint-xl:    1440px;
 }
 
-/* ── Base styles ── */
-html, body {
-  background-color: var(--color-background);
-  color: var(--color-primary);
-  font-family: var(--font-body);
+/* ─── CSS Custom Properties (for inline usage / GSAP) ─── */
+:root {
+  --paper:    #EEE9DF;
+  --paper2:   #E4DED2;
+  --ink:      #151412;
+  --muted:    #777169;
+  --line:     rgba(21,20,18,0.15);
+  --accent:   #F15B2A;
+  --accent2:  #FF9C72;
+  --blue:     #304BFF;
+
+  --serif:    'Space Grotesk', sans-serif;
+  --sans:     'Manrope', sans-serif;
+  --mono:     'DM Mono', monospace;
+}
+
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--paper);
+  font-family: var(--sans);
+  cursor: none;
+}
+
+/* Grain texture overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Selection */
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+/* ─── Cursor ─── */
+#cursor-dot {
+  position: fixed;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  z-index: 10030;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+#cursor-ring {
+  position: fixed;
+  width: 42px; height: 42px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  z-index: 10029;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* ─── Scroll Progress Bar (vertical, left side) ─── */
+#scroll-bar {
+  position: fixed;
+  left: 0; top: 0;
+  width: 3px;
+  height: 0;
+  background: var(--accent);
+  z-index: 10020;
+}
+
+/* ─── Loader ─── */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+}
+.loader-inner { width: min(760px, 84vw); }
+.loader-top {
+  display: flex;
+  justify-content: space-between;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #aaa;
+  margin-bottom: 18px;
+}
+.loader-title {
+  font: 700 clamp(3rem, 9vw, 7rem)/0.82 var(--serif);
+  letter-spacing: -0.09em;
+  margin-bottom: 30px;
+}
+.loader-title i { color: var(--accent); font-style: normal; }
+.loader-lines { font: 11px/2 var(--mono); color: #aaa; min-height: 95px; }
+.loader-lines b { color: var(--accent); font-weight: 400; }
+.loader-track { height: 2px; background: #353330; overflow: hidden; }
+.loader-track span { display: block; width: 0; height: 100%; background: var(--accent); }
+.loader-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font: 9px var(--mono);
+  color: #777;
+}
+
+/* ─── Floating Actions ─── */
+.float-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.12);
+  position: relative;
+  overflow: visible;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+  transition: background 0.35s, transform 0.35s;
+  cursor: pointer;
+  text-decoration: none;
+}
+.float-btn svg { width: 19px; height: 19px; flex-shrink: 0; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); }
+.float-label {
+  position: absolute;
+  right: 60px; top: 50%;
+  transform: translateY(-50%) translateX(12px);
+  white-space: nowrap;
+  padding: 9px 12px;
+  background: var(--ink); color: #fff;
+  font: 8px var(--mono);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.float-btn:hover { background: var(--accent); transform: translateY(-4px) scale(1.04); }
+.float-btn:hover svg { transform: rotate(-10deg) scale(1.12); }
+.float-btn:hover .float-label { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+@keyframes floatPulse {
+  0%,100% { box-shadow: 0 10px 30px rgba(0,0,0,0.16), 0 0 0 0 rgba(241,91,42,0); }
+  50% { box-shadow: 0 15px 38px rgba(0,0,0,0.2), 0 0 0 8px rgba(241,91,42,0.08); }
+}
+.float-pulse { animation: floatPulse 3s ease-in-out infinite; }
+
+@keyframes statusPulse {
+  50% { transform: scale(1.7); opacity: 0.35; }
+}
+
+/* ─── General section reveal ─── */
+.reveal { opacity: 0; transform: translateY(70px); }
+
+/* ─── Project / Automation slider stages ─── */
+.sticky-stage {
+  position: sticky;
+  top: 78px;
+  height: calc(100vh - 78px);
+  overflow: hidden;
+  perspective: 1600px;
+}
+
+/* ─── Tablet (≤900px) ─── */
+@media (max-width: 900px) {
+  body { cursor: auto; }
+  #cursor-dot, #cursor-ring { display: none; }
+  .sticky-stage { top: 66px; height: calc(100vh - 66px); }
+  header { height: 66px; }
+}
+
+/* ─── Mobile (≤560px) ─── */
+@media (max-width: 560px) {
+  .float-label { display: none; }
+  .float-btn { width: 44px; height: 44px; }
+}
+
+/* ─── 3D & Moving Elements Utilities ─── */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes float3d {
+  0%, 100% { transform: translate3d(0, 0, 20px) rotateX(0deg) rotateY(0deg); }
+  50% { transform: translate3d(0, -14px, 42px) rotateX(6deg) rotateY(-8deg); }
+}
+
+@keyframes float3dAlt {
+  0%, 100% { transform: translate3d(0, 0, 12px) rotateZ(0deg); }
+  50% { transform: translate3d(8px, -18px, 32px) rotateZ(4deg); }
+}
+
+@keyframes orbitSpin {
+  0% { transform: rotateX(70deg) rotateY(-12deg) rotateZ(0deg); }
+  100% { transform: rotateX(70deg) rotateY(-12deg) rotateZ(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  0% { transform: rotateX(58deg) rotateY(22deg) rotateZ(360deg); }
+  100% { transform: rotateX(58deg) rotateY(22deg) rotateZ(0deg); }
+}
+
+@keyframes cubeRotate3d {
+  0% { transform: rotateX(-22deg) rotateY(0deg) rotateZ(0deg); }
+  50% { transform: rotateX(18deg) rotateY(180deg) rotateZ(8deg); }
+  100% { transform: rotateX(-22deg) rotateY(360deg) rotateZ(0deg); }
+}
+
+@keyframes gridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 90px 90px, 90px 90px; }
+}
+
+.anim-float-3d {
+  animation: float3d 6s ease-in-out infinite;
+}
+.anim-float-3d-alt {
+  animation: float3dAlt 7.5s ease-in-out infinite;
+}
+.anim-orbit-1 {
+  animation: orbitSpin 18s linear infinite;
+}
+.anim-orbit-2 {
+  animation: orbitSpinReverse 24s linear infinite;
+}
+.anim-cube-3d {
+  animation: cubeRotate3d 14s linear infinite;
+}
+.anim-grid-drift {
+  animation: gridDrift 22s linear infinite;
+}
+
+.card-3d-tilt {
+  transform-style: preserve-3d;
+  transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s;
+  will-change: transform;
+}
+
+/* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
 }

@@ -1,11 +1,11 @@
 "use client";
 import Link from 'next/link';
-import { ArrowRight, Globe, ShoppingBag, Code, Zap } from 'lucide-react';
+import { ArrowRight, Globe, ShoppingBag, Code, Zap, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 // Map icon names to Lucide components
-const iconMap: Record<string, React.ComponentType<any>> = {
+const iconMap: Record<string, LucideIcon> = {
   Globe,
   ShoppingBag,
   Code,

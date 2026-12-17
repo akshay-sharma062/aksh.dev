@@ -1,45 +1,81 @@
-"use client";
-import { useEffect, useRef } from 'react';
+'use client';
+import { useEffect } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '@/lib/motion';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
-const techStack = [
-  'React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Vercel', 'Shopify', 'GraphQL', 'REST', 'Docker', 'Git', 'Jest', 'Cypress',
+const ITEMS = [
+  'NEXT.JS', 'REACT', 'GSAP', 'SHOPIFY', 'NODE.JS',
+  'AUTOMATION', 'API INTEGRATION', 'FIGMA', 'TYPESCRIPT',
+  'MONGODB', 'TAILWIND', 'FRAMER',
 ];
 
-export const TechMarquee = () => {
-  const marqueeRef = useRef<HTMLDivElement>(null);
+const Row = () => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 28,
+      padding: '15px 14px',
+      font: '10px var(--mono)',
+      letterSpacing: '0.14em',
+      textTransform: 'uppercase',
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {ITEMS.map((item, i) => (
+      <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+        {item}
+        <span style={{ fontSize: 15, color: 'var(--accent)', fontWeight: 400 }}>✳</span>
+      </span>
+    ))}
+  </div>
+);
 
+export const TechMarquee = () => {
   useEffect(() => {
-    if (!marqueeRef.current) return;
-    const ctx = gsap.context(() => {
-      const width = marqueeRef.current!.scrollWidth;
-      const tl = gsap.timeline({ repeat: -1, defaults: { ease: 'none' } });
-      tl.fromTo(
-        marqueeRef.current,
-        { x: 0 },
-        { x: -width, duration: 20, repeat: -1 }
-      );
-      // Pause on hover
-      marqueeRef.current!.addEventListener('mouseenter', () => tl.pause());
-      marqueeRef.current!.addEventListener('mouseleave', () => tl.play());
-    }, marqueeRef);
-    return () => ctx.revert();
+    const reduce = prefersReducedMotion();
+    const track = document.getElementById('marquee-track');
+    if (!track || reduce) return;
+
+    const row = track.firstElementChild as HTMLElement;
+    if (!row) return;
+
+    track.appendChild(row.cloneNode(true));
+
+    const tween = gsap.to(track, {
+      x: -row.offsetWidth,
+      duration: 22,
+      ease: 'none',
+      repeat: -1,
+    });
+
+    const onEnter = () => tween.pause();
+    const onLeave = () => tween.play();
+    track.addEventListener('mouseenter', onEnter);
+    track.addEventListener('mouseleave', onLeave);
+
+    return () => {
+      tween.kill();
+      track.removeEventListener('mouseenter', onEnter);
+      track.removeEventListener('mouseleave', onLeave);
+    };
   }, []);
 
   return (
-    <section className="py-12 bg-[#0A0A0A] overflow-hidden" id="tech">
-      <div className="whitespace-nowrap text-2xl font-heading text-primary" ref={marqueeRef}>
-        {techStack.map((tech, i) => (
-          <span key={i} className="mx-8 inline-block">
-            {tech}
-          </span>
-        ))}
+    <div
+      style={{
+        overflow: 'hidden',
+        background: 'var(--ink)',
+        color: 'var(--paper)',
+        borderBottom: '1px solid var(--ink)',
+      }}
+    >
+      <div
+        id="marquee-track"
+        style={{ display: 'flex', width: 'max-content', willChange: 'transform' }}
+      >
+        <Row />
       </div>
-    </section>
+    </div>
   );
 };

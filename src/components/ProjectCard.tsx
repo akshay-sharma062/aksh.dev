@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 // Image component removed; using standard img tag
-import { ArrowRight, Globe, ShoppingBag, Code, Zap } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,10 +17,9 @@ type ProjectCardProps = {
   description: string;
   technologies: string[];
   image: string;
-  link: string;
 };
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ slug, title, category, description, technologies, image, link }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({ slug, title, category, description, technologies, image }) => {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
