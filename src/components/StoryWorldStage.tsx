@@ -8,6 +8,17 @@ import { useTheme } from '@/components/ThemeProvider';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
+function mapCircularUVs(geo: THREE.BufferGeometry, radius: number) {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    uv.setXY(i, 0.5 + x / (2 * radius), 0.5 + y / (2 * radius));
+  }
+  uv.needsUpdate = true;
+}
+
 export const StoryWorldStage = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
@@ -38,7 +49,7 @@ export const StoryWorldStage = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -48,17 +59,17 @@ export const StoryWorldStage = () => {
       0.1,
       100
     );
-    camera.position.set(0, 0, isMobile ? 9.4 : 7.6);
+    camera.position.set(0, 0, isMobile ? 9.5 : 7.8);
 
-    const ambient = new THREE.AmbientLight('#FFFFFF', 1.35);
+    const ambient = new THREE.AmbientLight('#FFFFFF', 1.45);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.4);
-    keyLight.position.set(4, 5, 6);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.2);
+    keyLight.position.set(3, 5, 6);
     scene.add(keyLight);
 
-    const orangeLight = new THREE.PointLight('#FF4D1C', 28, 22);
-    orangeLight.position.set(0, 0, 3);
+    const orangeLight = new THREE.PointLight('#FF4D1C', 22, 22);
+    orangeLight.position.set(2, 0, 3);
     scene.add(orangeLight);
 
     const disposables: { dispose: () => void }[] = [];
@@ -68,105 +79,73 @@ export const StoryWorldStage = () => {
     };
 
     const logoGroup = new THREE.Group();
-    logoGroup.position.set(isMobile ? 0 : 1.75, 0, 0);
+    logoGroup.position.set(isMobile ? 0 : 2.15, 0, 0);
     scene.add(logoGroup);
 
-    // Load exact official AKSH.DEV logo texture
     const loader = new THREE.TextureLoader();
     const logoTex = track(loader.load('/brand/aksh-logo.jpg'));
     logoTex.colorSpace = THREE.SRGBColorSpace;
     logoTex.anisotropy = 8;
 
-    const sideMat = track(
-      new THREE.MeshStandardMaterial({
-        color: '#111111',
-        metalness: 0.85,
-        roughness: 0.2,
-      })
-    );
-
-    const frontMat = track(
-      new THREE.MeshStandardMaterial({
+    const logoMat = track(
+      new THREE.MeshBasicMaterial({
         map: logoTex,
-        roughness: 0.22,
-        metalness: 0.15,
+        side: THREE.DoubleSide,
       })
     );
 
-    // Build 5x5 3D Logo Tiles (filtered to circular silhouette so it forms the round logo)
-    const GRID = 5;
-    const TOTAL_SIZE = 3.8;
-    const TILE_SIZE = TOTAL_SIZE / GRID;
-    const TILE_DEPTH = 0.12;
+    const R = 1.72;
+    const INNER_R = 0.68;
 
-    type LogoTile = {
+    type LogoShard = {
       mesh: THREE.Mesh;
-      basePos: THREE.Vector3;
       explodeDir: THREE.Vector3;
       rotSpeed: THREE.Vector3;
     };
 
-    const tiles: LogoTile[] = [];
+    const shards: LogoShard[] = [];
 
-    for (let row = 0; row < GRID; row++) {
-      for (let col = 0; col < GRID; col++) {
-        const cx = (col + 0.5) / GRID - 0.5;
-        const cy = 0.5 - (row + 0.5) / GRID;
-        const distFromCenter = Math.hypot(cx, cy);
+    // 1. Inner circular core carrying the AK / aksh.dev center
+    const coreGeo = track(new THREE.CircleGeometry(INNER_R, 48));
+    mapCircularUVs(coreGeo, R);
+    const coreMesh = new THREE.Mesh(coreGeo, logoMat);
+    logoGroup.add(coreMesh);
+    shards.push({
+      mesh: coreMesh,
+      explodeDir: new THREE.Vector3(0, 0, 1.8),
+      rotSpeed: new THREE.Vector3(0.4, 0.8, 0.3),
+    });
 
-        // Keep circular badge shape
-        if (distFromCenter > 0.56) continue;
+    // 2. 10 Smooth Outer Ring-Wedge Sectors (perfect circular silhouette when spread = 0)
+    const SECTORS = 10;
+    const sliceAngle = (Math.PI * 2) / SECTORS;
+    for (let i = 0; i < SECTORS; i++) {
+      const thetaStart = i * sliceAngle;
+      const midAngle = thetaStart + sliceAngle * 0.5;
+      const geo = track(new THREE.RingGeometry(INNER_R, R, 16, 1, thetaStart, sliceAngle));
+      mapCircularUVs(geo, R);
 
-        const geo = track(new THREE.BoxGeometry(TILE_SIZE, TILE_SIZE, TILE_DEPTH));
+      const mesh = new THREE.Mesh(geo, logoMat);
+      logoGroup.add(mesh);
 
-        // Remap front face (+Z, face index 4 -> vertices 16..19) and back face UVs to exact slice of aksh-logo.jpg
-        const uv = geo.attributes.uv as THREE.BufferAttribute;
-        const u0 = col / GRID;
-        const u1 = (col + 1) / GRID;
-        const v1 = 1 - row / GRID;
-        const v0 = 1 - (row + 1) / GRID;
-
-        // Front face (+Z) in BoxGeometry is vertex indices 16,17,18,19
-        uv.setXY(16, u0, v1);
-        uv.setXY(17, u1, v1);
-        uv.setXY(18, u0, v0);
-        uv.setXY(19, u1, v0);
-        // Back face (-Z) in BoxGeometry is vertex indices 20,21,22,23
-        uv.setXY(20, u1, v1);
-        uv.setXY(21, u0, v1);
-        uv.setXY(22, u1, v0);
-        uv.setXY(23, u0, v0);
-        uv.needsUpdate = true;
-
-        const materials = [sideMat, sideMat, sideMat, sideMat, frontMat, frontMat];
-        const mesh = new THREE.Mesh(geo, materials);
-
-        const bx = cx * TOTAL_SIZE;
-        const by = cy * TOTAL_SIZE;
-        const basePos = new THREE.Vector3(bx, by, 0);
-        mesh.position.copy(basePos);
-        logoGroup.add(mesh);
-
-        const angle = Math.atan2(by, bx);
-        const zBurst = ((row + col) % 2 === 0 ? 1 : -1) * (0.9 + distFromCenter * 2.2);
-        const explodeDir = new THREE.Vector3(
-          Math.cos(angle) * (1.8 + distFromCenter * 3.2),
-          Math.sin(angle) * (1.8 + distFromCenter * 3.2),
+      const zBurst = (i % 2 === 0 ? 1 : -1) * (1.1 + (i % 3) * 0.45);
+      shards.push({
+        mesh,
+        explodeDir: new THREE.Vector3(
+          Math.cos(midAngle) * (2.2 + (i % 3) * 0.55),
+          Math.sin(midAngle) * (2.2 + (i % 3) * 0.55),
           zBurst
-        );
-
-        const rotSpeed = new THREE.Vector3(
-          ((row % 3) - 1) * 1.4 + 0.5,
-          ((col % 3) - 1) * 1.6 - 0.4,
-          ((row + col) % 2 === 0 ? 1 : -1) * 1.1
-        );
-
-        tiles.push({ mesh, basePos, explodeDir, rotSpeed });
-      }
+        ),
+        rotSpeed: new THREE.Vector3(
+          Math.sin(midAngle) * 1.4,
+          Math.cos(midAngle) * 1.4,
+          (i % 2 === 0 ? 1 : -1) * 0.9
+        ),
+      });
     }
 
-    // Glowing Orange Ring around the 3D logo
-    const ringGeo = track(new THREE.TorusGeometry(2.02, 0.025, 16, 128));
+    // Glowing Electric Orange Ring framing the circular logo
+    const ringGeo = track(new THREE.TorusGeometry(R + 0.04, 0.022, 16, 128));
     const ringMat = track(
       new THREE.MeshStandardMaterial({
         color: '#FF4D1C',
@@ -179,16 +158,12 @@ export const StoryWorldStage = () => {
     const outerRing = new THREE.Mesh(ringGeo, ringMat);
     logoGroup.add(outerRing);
 
-    // Master Scroll State:
-    // Ch 01 (0%) -> unified logo (spread = 0)
-    // Ch 02..06 (15%..85%) -> logo breaks apart into floating 3D tiles (spread = 1)
-    // Ch 07 Contact (90%..100%) -> logo rejoins seamlessly (spread = 0)
     const state = {
       spread: 0,
       ringScale: 1,
-      groupX: isMobile ? 0 : 1.75,
-      groupScale: 1,
-      camZ: isMobile ? 9.4 : 7.6,
+      groupX: isMobile ? 0 : 2.15,
+      groupScale: isMobile ? 0.78 : 1,
+      camZ: isMobile ? 9.5 : 7.8,
       opacity: 1,
     };
 
@@ -202,42 +177,38 @@ export const StoryWorldStage = () => {
     });
 
     masterTl
-      // Break the logo apart as user scrolls past Chapter 01
       .to(state, {
         spread: 1.0,
-        ringScale: 1.85,
+        ringScale: 1.9,
         groupX: 0,
-        groupScale: 0.92,
-        camZ: isMobile ? 9.8 : 7.2,
-        opacity: 0.88,
+        groupScale: 0.95,
+        camZ: isMobile ? 9.8 : 7.4,
+        opacity: 0.85,
         duration: 1.6,
         ease: 'power2.inOut',
       })
-      // Keep logo fragments floating & drifting through Chapters 03-05
       .to(state, {
-        spread: 1.25,
-        ringScale: 2.3,
+        spread: 1.2,
+        ringScale: 2.4,
         groupX: isMobile ? 0 : -0.8,
-        opacity: 0.45,
+        opacity: 0.42,
         duration: 3.4,
         ease: 'none',
       })
-      // Begin pulling fragments back in Chapter 06
       .to(state, {
-        spread: 0.55,
-        ringScale: 1.4,
-        groupX: isMobile ? 0 : 1.2,
+        spread: 0.5,
+        ringScale: 1.35,
+        groupX: isMobile ? 0 : 1.4,
         opacity: 0.85,
         duration: 1.4,
         ease: 'power1.inOut',
       })
-      // Rejoin completely into the unified AKSH.DEV logo in Chapter 07 (Contact)
       .to(state, {
         spread: 0,
         ringScale: 1.0,
-        groupX: isMobile ? 0 : 1.75,
-        groupScale: 1.0,
-        camZ: isMobile ? 9.4 : 7.6,
+        groupX: isMobile ? 0 : 2.15,
+        groupScale: isMobile ? 0.78 : 1,
+        camZ: isMobile ? 9.5 : 7.8,
         opacity: 1,
         duration: 1.4,
         ease: 'power2.out',
@@ -264,35 +235,31 @@ export const StoryWorldStage = () => {
       const t = clock.getElapsedTime();
       const isLight = themeRef.current === 'light';
 
-      ambient.intensity = isLight ? 1.55 : 1.35;
-      sideMat.color.set(isLight ? '#222222' : '#111111');
-
+      ambient.intensity = isLight ? 1.55 : 1.45;
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       logoGroup.position.x = state.groupX;
       logoGroup.scale.setScalar(state.groupScale);
       camera.position.z = state.camZ;
-
       outerRing.scale.setScalar(state.ringScale);
 
       if (!reduce) {
-        // Gentle mouse tilt on the whole logo
-        logoGroup.rotation.y = pointer.x * 0.28 + Math.sin(t * 0.45) * 0.08;
-        logoGroup.rotation.x = pointer.y * 0.18 + Math.cos(t * 0.35) * 0.05;
-        outerRing.rotation.z = t * 0.25;
+        logoGroup.rotation.y = pointer.x * 0.24 + Math.sin(t * 0.45) * 0.06;
+        logoGroup.rotation.x = pointer.y * 0.16 + Math.cos(t * 0.35) * 0.04;
+        outerRing.rotation.z = t * 0.22;
 
-        tiles.forEach((tile, idx) => {
+        shards.forEach((s, idx) => {
           const floatWave = state.spread > 0.03 ? Math.sin(t * 1.1 + idx) * 0.14 * state.spread : 0;
-          tile.mesh.position.set(
-            tile.basePos.x + tile.explodeDir.x * state.spread,
-            tile.basePos.y + tile.explodeDir.y * state.spread + floatWave,
-            tile.basePos.z + tile.explodeDir.z * state.spread
+          s.mesh.position.set(
+            s.explodeDir.x * state.spread,
+            s.explodeDir.y * state.spread + floatWave,
+            s.explodeDir.z * state.spread
           );
-          tile.mesh.rotation.set(
-            tile.rotSpeed.x * state.spread,
-            tile.rotSpeed.y * state.spread,
-            tile.rotSpeed.z * state.spread
+          s.mesh.rotation.set(
+            s.rotSpeed.x * state.spread,
+            s.rotSpeed.y * state.spread,
+            s.rotSpeed.z * state.spread
           );
         });
       }

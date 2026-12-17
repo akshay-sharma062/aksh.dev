@@ -21,7 +21,7 @@ function getSnapshot(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
   const saved = localStorage.getItem('aksh-theme');
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return 'dark';
 }
 
 function subscribe(cb: () => void) {

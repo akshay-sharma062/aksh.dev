@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ArrowDown } from 'lucide-react';
 import { prefersReducedMotion } from '@/lib/motion';
-import { BrandLogo } from '@/components/BrandLogo';
 
 export const Hero = () => {
   const heroRef = useRef<HTMLElement>(null);
@@ -75,26 +74,23 @@ export const Hero = () => {
           gap: 16,
         }}
       >
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
-          <BrandLogo size={46} showText={false} />
-          <div>
-            <div style={{ font: '500 10px var(--mono)', letterSpacing: '0.18em', color: 'var(--accent)' }}>
-              CHAPTER 01 — THE BEGINNING
-            </div>
-            <div style={{ font: '400 11px var(--mono)', color: 'var(--slate)', marginTop: 3 }}>
-              AKSH.DEV // THE STORY OF CREATION
-            </div>
+        <div>
+          <div style={{ font: '500 10px var(--mono)', letterSpacing: '0.18em', color: 'var(--accent)' }}>
+            CHAPTER 01 — THE BEGINNING
+          </div>
+          <div style={{ font: '400 11px var(--mono)', color: 'var(--slate)', marginTop: 4 }}>
+            AKSH.DEV // THE STORY OF CREATION
           </div>
         </div>
       </div>
 
-      <div style={{ maxWidth: 920, margin: 'auto 0', padding: '44px 0' }}>
+      <div style={{ maxWidth: 660, margin: 'auto 0', padding: '36px 0' }}>
         <h1
           style={{
-            font: '700 clamp(3.3rem, 8.2vw, 7.8rem)/0.87 var(--serif)',
-            letterSpacing: '-0.065em',
+            font: '700 clamp(3rem, 6.4vw, 6.2rem)/0.88 var(--serif)',
+            letterSpacing: '-0.06em',
             textTransform: 'uppercase',
-            margin: '0 0 26px',
+            margin: '0 0 24px',
             color: 'var(--ice)',
           }}
         >
