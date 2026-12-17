@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Loader } from '@/components/Loader';
+import { MatrixRainBg } from '@/components/MatrixRainBg';
 import { Cursor } from '@/components/Cursor';
 import { Navbar } from '@/components/Navbar';
 import { ScrollProgress } from '@/components/ScrollProgress';
@@ -25,6 +26,7 @@ export default function Home() {
   return (
     <>
       {!loaded && <Loader onComplete={() => setLoaded(true)} />}
+      <MatrixRainBg />
       <KineticCoreStage />
       <Cursor />
       <Navbar />

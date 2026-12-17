@@ -38,159 +38,233 @@ export const KineticCoreStage = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 100);
-    camera.position.set(0, 0, isMobile ? 9.2 : 7.4);
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      window.innerWidth / Math.max(window.innerHeight, 1),
+      0.1,
+      100
+    );
+    camera.position.set(0, 0.1, isMobile ? 8.8 : 7.0);
 
     // Studio Lighting Rig
-    const ambient = new THREE.AmbientLight('#F5F1EB', 0.55);
+    const ambient = new THREE.AmbientLight('#F5F1EB', 0.6);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.0);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.2);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const orangeCoreLight = new THREE.PointLight('#FF4D1C', 42, 26);
-    orangeCoreLight.position.set(0, 0, 2.5);
+    const orangeCoreLight = new THREE.PointLight('#FF4D1C', 40, 26);
+    orangeCoreLight.position.set(0, 0.2, 2.8);
     scene.add(orangeCoreLight);
 
-    const orbitLight = new THREE.PointLight('#FF6A32', 28, 22);
-    orbitLight.position.set(-4, 2, 3);
-    scene.add(orbitLight);
+    const rimLight = new THREE.PointLight('#FF6A32', 26, 22);
+    rimLight.position.set(-4, 2, 3);
+    scene.add(rimLight);
 
-    const coreGroup = new THREE.Group();
-    coreGroup.position.set(isMobile ? 0 : 1.7, 0, 0);
-    scene.add(coreGroup);
-
-    // 1. Polished Black Chrome Architectural Monolith Shards (6 interlocking pieces)
+    // Shared Materials
     const chromeMat = new THREE.MeshPhysicalMaterial({
-      color: '#0B0B0B',
+      color: '#0D0D0D',
       metalness: 0.92,
-      roughness: 0.08,
+      roughness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.08,
     });
 
-    const monolithGeo = new THREE.BoxGeometry(0.62, 2.05, 0.42);
-    const monoliths: { mesh: THREE.Mesh; basePos: THREE.Vector3; targetDir: THREE.Vector3; baseRot: THREE.Euler }[] = [];
-
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2;
-      const mesh = new THREE.Mesh(monolithGeo, chromeMat);
-      const basePos = new THREE.Vector3(Math.cos(angle) * 0.65, Math.sin(angle) * 0.35, Math.sin(angle * 2) * 0.35);
-      const baseRot = new THREE.Euler(angle * 0.35, angle, i * 0.4);
-      mesh.position.copy(basePos);
-      mesh.rotation.copy(baseRot);
-      coreGroup.add(mesh);
-
-      monoliths.push({
-        mesh,
-        basePos,
-        targetDir: new THREE.Vector3(Math.cos(angle), Math.sin(angle), (i % 2 === 0 ? 1 : -1) * 0.65).normalize(),
-        baseRot,
-      });
-    }
-
-    // 2. Metallic Silver Ribbons (3 twisted orbital structures)
     const silverMat = new THREE.MeshStandardMaterial({
       color: '#D8D4CE',
-      metalness: 0.9,
-      roughness: 0.16,
+      metalness: 0.88,
+      roughness: 0.18,
     });
-    const ribbonGeo = new THREE.TorusGeometry(1.75, 0.045, 16, 120, Math.PI * 1.35);
-    const ribbons: THREE.Mesh[] = [];
-    for (let i = 0; i < 3; i++) {
-      const ribbon = new THREE.Mesh(ribbonGeo, silverMat);
-      ribbon.rotation.set(i * 1.05, i * 0.7, i * 0.5);
-      coreGroup.add(ribbon);
-      ribbons.push(ribbon);
-    }
 
-    // 3. Translucent Glass Architectural Planes (4 elements)
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#F5F1EB',
-      metalness: 0.1,
+    const visorMat = new THREE.MeshPhysicalMaterial({
+      color: '#050505',
+      metalness: 0.2,
       roughness: 0.05,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.85,
       clearcoat: 1.0,
     });
-    const glassGeo = new THREE.OctahedronGeometry(0.45, 0);
-    const glassPieces: THREE.Mesh[] = [];
-    for (let i = 0; i < 4; i++) {
-      const gp = new THREE.Mesh(glassGeo, glassMat);
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      gp.position.set(Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0.4);
-      coreGroup.add(gp);
-      glassPieces.push(gp);
-    }
 
-    // 4. Illuminated Circular Orange Ring (Signature AKSH.DEV Logo Motif)
-    const orangeRingGeo = new THREE.TorusGeometry(2.15, 0.032, 20, 160);
-    const orangeRingMat = new THREE.MeshStandardMaterial({
+    const orangeEmissiveMat = new THREE.MeshStandardMaterial({
       color: '#FF4D1C',
       emissive: '#FF4D1C',
-      emissiveIntensity: 1.6,
-      metalness: 0.4,
+      emissiveIntensity: 1.8,
+      metalness: 0.3,
       roughness: 0.2,
     });
-    const orangeRing = new THREE.Mesh(orangeRingGeo, orangeRingMat);
-    coreGroup.add(orangeRing);
 
-    const outerHaloGeo = new THREE.TorusGeometry(2.38, 0.012, 12, 160);
-    const outerHaloMat = new THREE.MeshBasicMaterial({
+    const haloMat = new THREE.MeshBasicMaterial({
       color: '#FF6A32',
       transparent: true,
       opacity: 0.55,
     });
-    const outerHalo = new THREE.Mesh(outerHaloGeo, outerHaloMat);
-    coreGroup.add(outerHalo);
 
-    // 5. Floating Fragments & Network Connection Lines (for Scene 04 Automation)
+    const disposables: { dispose: () => void }[] = [
+      chromeMat,
+      silverMat,
+      visorMat,
+      orangeEmissiveMat,
+      haloMat,
+    ];
+    const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+      disposables.push(g);
+      return g;
+    };
+
+    // Root Robot Group
+    const robotGroup = new THREE.Group();
+    robotGroup.position.set(isMobile ? 0 : 1.75, -0.1, 0);
+    scene.add(robotGroup);
+
+    // ─── HEAD GROUP ───
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.38, 0);
+    robotGroup.add(headGroup);
+
+    const headMain = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.95, 0.72, 0.82)), chromeMat);
+    headGroup.add(headMain);
+
+    const headCrown = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.55, 0.14, 0.74)), silverMat);
+    headCrown.position.set(0, 0.4, 0);
+    headGroup.add(headCrown);
+
+    const visor = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.84, 0.28, 0.12)), visorMat);
+    visor.position.set(0, 0.03, 0.39);
+    headGroup.add(visor);
+
+    const eyeGeo = trackGeo(new THREE.BoxGeometry(0.22, 0.075, 0.05));
+    const leftEye = new THREE.Mesh(eyeGeo, orangeEmissiveMat);
+    leftEye.position.set(-0.2, 0.03, 0.45);
+    const rightEye = new THREE.Mesh(eyeGeo, orangeEmissiveMat);
+    rightEye.position.set(0.2, 0.03, 0.45);
+    headGroup.add(leftEye, rightEye);
+
+    const earGeo = trackGeo(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16));
+    const leftEar = new THREE.Mesh(earGeo, silverMat);
+    leftEar.rotation.z = Math.PI / 2;
+    leftEar.position.set(-0.52, 0.02, 0);
+    const rightEar = new THREE.Mesh(earGeo, silverMat);
+    rightEar.rotation.z = Math.PI / 2;
+    rightEar.position.set(0.52, 0.02, 0);
+    headGroup.add(leftEar, rightEar);
+
+    const antennaGeo = trackGeo(new THREE.CylinderGeometry(0.02, 0.03, 0.38, 10));
+    const antenna = new THREE.Mesh(antennaGeo, silverMat);
+    antenna.position.set(0.35, 0.52, -0.1);
+    const antennaTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.05, 12, 12)), orangeEmissiveMat);
+    antennaTip.position.set(0.35, 0.72, -0.1);
+    headGroup.add(antenna, antennaTip);
+
+    // Neck
+    const neck = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.2, 0.24, 0.28, 16)), silverMat);
+    neck.position.set(0, 0.92, 0);
+    robotGroup.add(neck);
+
+    // ─── TORSO & CHEST REACTOR ───
+    const torsoGroup = new THREE.Group();
+    torsoGroup.position.set(0, 0.25, 0);
+    robotGroup.add(torsoGroup);
+
+    const chest = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.36, 1.15, 0.78)), chromeMat);
+    torsoGroup.add(chest);
+
+    const chestTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.44, 0.22, 0.82)), silverMat);
+    chestTrim.position.set(0, 0.44, 0);
+    torsoGroup.add(chestTrim);
+
+    // Signature AKSH.DEV Glowing Orange Chest Reactor Ring
+    const chestRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.26, 0.035, 16, 64)), orangeEmissiveMat);
+    chestRing.position.set(0, 0.06, 0.42);
+    const chestCore = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.11, 16, 16)), orangeEmissiveMat);
+    chestCore.position.set(0, 0.06, 0.4);
+    torsoGroup.add(chestRing, chestCore);
+
+    const waist = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.42, 0.32, 0.45, 16)), silverMat);
+    waist.position.set(0, -0.78, 0);
+    torsoGroup.add(waist);
+
+    // Hover Thruster Base Ring
+    const thrusterRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.48, 0.03, 14, 48)), orangeEmissiveMat);
+    thrusterRing.rotation.x = Math.PI / 2;
+    thrusterRing.position.set(0, -1.1, 0);
+    torsoGroup.add(thrusterRing);
+
+    // ─── ARTICULATED ARMS ───
+    const buildArm = (side: -1 | 1) => {
+      const armGroup = new THREE.Group();
+      armGroup.position.set(side * 0.96, 0.56, 0);
+
+      const shoulder = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.26, 18, 18)), silverMat);
+      armGroup.add(shoulder);
+
+      const upperArm = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.62, 0.28)), chromeMat);
+      upperArm.position.set(0, -0.42, 0);
+      armGroup.add(upperArm);
+
+      const elbow = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.16, 14, 14)), orangeEmissiveMat);
+      elbow.position.set(0, -0.76, 0);
+      armGroup.add(elbow);
+
+      const forearm = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.58, 0.26)), silverMat);
+      forearm.position.set(0, -1.1, 0.08);
+      forearm.rotation.x = -0.22;
+      armGroup.add(forearm);
+
+      robotGroup.add(armGroup);
+      return armGroup;
+    };
+
+    const leftArm = buildArm(-1);
+    const rightArm = buildArm(1);
+
+    // ─── PORTAL / HALO ORBIT RING AROUND ROBOT ───
+    const portalRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.25, 0.026, 18, 140)), orangeEmissiveMat);
+    robotGroup.add(portalRing);
+
+    const outerHalo = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.55, 0.012, 12, 140)), haloMat);
+    robotGroup.add(outerHalo);
+
+    // Floating Data/Matrix Shards
     const fragCount = isMobile ? 10 : 18;
-    const fragGeo = new THREE.TetrahedronGeometry(0.09, 0);
-    const fragMat = new THREE.MeshStandardMaterial({
-      color: '#FF4D1C',
-      emissive: '#FF4D1C',
-      emissiveIntensity: 0.9,
-      metalness: 0.7,
-      roughness: 0.2,
-    });
+    const fragGeo = trackGeo(new THREE.OctahedronGeometry(0.08, 0));
     const fragments: { mesh: THREE.Mesh; angle: number; radius: number; speed: number; yOff: number }[] = [];
     for (let i = 0; i < fragCount; i++) {
-      const m = new THREE.Mesh(fragGeo, fragMat);
-      coreGroup.add(m);
+      const m = new THREE.Mesh(fragGeo, orangeEmissiveMat);
+      robotGroup.add(m);
       fragments.push({
         mesh: m,
         angle: (i / fragCount) * Math.PI * 2,
-        radius: 2.35 + (i % 4) * 0.4,
-        speed: 0.25 + (i % 5) * 0.08,
-        yOff: ((i % 3) - 1) * 0.85,
+        radius: 2.3 + (i % 3) * 0.45,
+        speed: 0.28 + (i % 4) * 0.08,
+        yOff: ((i % 5) - 2) * 0.55,
       });
     }
 
-    // Network Lines connecting monoliths & fragments in Automation scene
-    const linePositions = new Float32Array(6 * 6 * 3);
-    const lineGeo = new THREE.BufferGeometry();
+    // Network Lines for Automation Scene
+    const partsToConnect = [headGroup, torsoGroup, leftArm, rightArm];
+    const linePositions = new Float32Array(partsToConnect.length * 4 * 3);
+    const lineGeo = trackGeo(new THREE.BufferGeometry());
     lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
     const lineMat = new THREE.LineBasicMaterial({
       color: '#FF4D1C',
       transparent: true,
       opacity: 0,
     });
+    disposables.push(lineMat);
     const networkLines = new THREE.LineSegments(lineGeo, lineMat);
-    coreGroup.add(networkLines);
+    robotGroup.add(networkLines);
 
-    // Scroll-driven choreography state (controlled by GSAP ScrollTrigger)
+    // Scroll-Driven 5-Scene State
     const scrollState = {
       spread: 0,
       ringScale: 1,
-      coreX: isMobile ? 0 : 1.7,
-      coreY: 0,
-      camZ: isMobile ? 9.2 : 7.4,
+      coreX: isMobile ? 0 : 1.75,
+      camZ: isMobile ? 8.8 : 7.0,
       networkOpacity: 0,
       coreOpacity: 1,
     };
@@ -202,43 +276,41 @@ export const KineticCoreStage = () => {
       scrub: 1,
       onUpdate: (self) => {
         const p = self.progress;
-        // Scene 01 Hero (0 - 0.14) -> Scene 02 Transform (0.14 - 0.30) -> Scene 03 Portal (0.30 - 0.55)
-        // -> Scene 04 Automation Network (0.55 - 0.78) -> Scene 05 Contact Unified (0.78 - 1.0)
         if (p < 0.18) {
           const t = p / 0.18;
-          scrollState.spread = gsap.utils.interpolate(0, 0.9, t);
+          scrollState.spread = gsap.utils.interpolate(0, 0.45, t);
           scrollState.ringScale = gsap.utils.interpolate(1, 1.35, t);
-          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : 1.7, isMobile ? 0 : 0.6, t);
-          scrollState.camZ = gsap.utils.interpolate(isMobile ? 9.2 : 7.4, isMobile ? 8.2 : 5.8, t);
+          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : 1.75, isMobile ? 0 : 0.65, t);
+          scrollState.camZ = gsap.utils.interpolate(isMobile ? 8.8 : 7.0, isMobile ? 8.0 : 5.8, t);
           scrollState.networkOpacity = 0;
           scrollState.coreOpacity = 1;
         } else if (p < 0.48) {
-          // Scene 03: Project Portal expansion
+          // Scene 03: Portal expansion into Selected Work
           const t = (p - 0.18) / 0.3;
-          scrollState.spread = gsap.utils.interpolate(0.9, 1.85, t);
-          scrollState.ringScale = gsap.utils.interpolate(1.35, 2.75, t);
-          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : 0.6, 0, t);
-          scrollState.camZ = gsap.utils.interpolate(isMobile ? 8.2 : 5.8, isMobile ? 6.5 : 3.2, t);
+          scrollState.spread = gsap.utils.interpolate(0.45, 1.15, t);
+          scrollState.ringScale = gsap.utils.interpolate(1.35, 2.7, t);
+          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : 0.65, 0, t);
+          scrollState.camZ = gsap.utils.interpolate(isMobile ? 8.0 : 5.8, isMobile ? 6.5 : 3.5, t);
           scrollState.networkOpacity = 0;
-          scrollState.coreOpacity = gsap.utils.interpolate(1, 0.38, t);
+          scrollState.coreOpacity = gsap.utils.interpolate(1, 0.32, t);
         } else if (p < 0.78) {
           // Scene 04: Automation Network
           const t = (p - 0.48) / 0.3;
-          scrollState.spread = gsap.utils.interpolate(1.85, 1.65, t);
-          scrollState.ringScale = gsap.utils.interpolate(2.75, 1.55, t);
-          scrollState.coreX = gsap.utils.interpolate(0, isMobile ? 0 : -1.5, t);
-          scrollState.camZ = gsap.utils.interpolate(isMobile ? 6.5 : 3.2, isMobile ? 8.6 : 6.6, t);
+          scrollState.spread = gsap.utils.interpolate(1.15, 0.95, t);
+          scrollState.ringScale = gsap.utils.interpolate(2.7, 1.45, t);
+          scrollState.coreX = gsap.utils.interpolate(0, isMobile ? 0 : -1.55, t);
+          scrollState.camZ = gsap.utils.interpolate(isMobile ? 6.5 : 3.5, isMobile ? 8.4 : 6.6, t);
           scrollState.networkOpacity = Math.sin(Math.min(1, t * 1.4) * Math.PI * 0.5) * 0.85;
-          scrollState.coreOpacity = gsap.utils.interpolate(0.38, 0.72, t);
+          scrollState.coreOpacity = gsap.utils.interpolate(0.32, 0.78, t);
         } else {
-          // Scene 05: Return to unified form for Contact
+          // Scene 05: Unified Robot returns for Contact
           const t = (p - 0.78) / 0.22;
-          scrollState.spread = gsap.utils.interpolate(1.65, 0, t);
-          scrollState.ringScale = gsap.utils.interpolate(1.55, 1.05, t);
-          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : -1.5, isMobile ? 0 : 1.55, t);
-          scrollState.camZ = gsap.utils.interpolate(isMobile ? 8.6 : 6.6, isMobile ? 9.0 : 7.3, t);
+          scrollState.spread = gsap.utils.interpolate(0.95, 0, t);
+          scrollState.ringScale = gsap.utils.interpolate(1.45, 1.05, t);
+          scrollState.coreX = gsap.utils.interpolate(isMobile ? 0 : -1.55, isMobile ? 0 : 1.55, t);
+          scrollState.camZ = gsap.utils.interpolate(isMobile ? 8.4 : 6.6, isMobile ? 8.8 : 7.2, t);
           scrollState.networkOpacity = gsap.utils.interpolate(0.85, 0, t);
-          scrollState.coreOpacity = gsap.utils.interpolate(0.72, 1, t);
+          scrollState.coreOpacity = gsap.utils.interpolate(0.78, 1, t);
         }
       },
     });
@@ -264,68 +336,67 @@ export const KineticCoreStage = () => {
       const t = clock.getElapsedTime();
       const isLight = themeRef.current === 'light';
 
-      chromeMat.color.set(isLight ? '#181818' : '#0B0B0B');
-      silverMat.color.set(isLight ? '#555555' : '#D8D4CE');
-      ambient.intensity = isLight ? 1.15 : 0.55;
-      keyLight.intensity = isLight ? 2.4 : 2.0;
+      chromeMat.color.set(isLight ? '#181818' : '#0D0D0D');
+      silverMat.color.set(isLight ? '#5A5A5A' : '#D8D4CE');
+      ambient.intensity = isLight ? 1.1 : 0.6;
+      keyLight.intensity = isLight ? 2.5 : 2.2;
 
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
 
-      coreGroup.position.x += (scrollState.coreX - coreGroup.position.x) * 0.08;
+      robotGroup.position.x += (scrollState.coreX - robotGroup.position.x) * 0.08;
       camera.position.z += (scrollState.camZ - camera.position.z) * 0.08;
 
       if (!reduce) {
-        coreGroup.rotation.y = t * 0.18 + pointer.x * 0.35;
-        coreGroup.rotation.x = Math.sin(t * 0.35) * 0.12 + pointer.y * 0.25;
+        // Hover breathing & subtle body turn
+        robotGroup.position.y = -0.1 + Math.sin(t * 1.35) * 0.14;
+        robotGroup.rotation.y = Math.sin(t * 0.4) * 0.18 + pointer.x * 0.25;
 
-        orbitLight.position.set(Math.cos(t * 0.9) * 3.8, Math.sin(t * 0.7) * 2.5, 3);
+        // Head looks toward mouse cursor
+        headGroup.rotation.y = pointer.x * 0.45;
+        headGroup.rotation.x = pointer.y * 0.25;
+        headGroup.position.y = 1.38 + scrollState.spread * 0.45;
 
-        monoliths.forEach((m, idx) => {
-          m.mesh.position.copy(m.basePos).addScaledVector(m.targetDir, scrollState.spread);
-          m.mesh.rotation.x = m.baseRot.x + t * 0.12 + scrollState.spread * 0.4;
-          m.mesh.rotation.y = m.baseRot.y + t * 0.15 * (idx % 2 === 0 ? 1 : -1);
-        });
+        // Arms sway & separate during scroll transformation
+        leftArm.position.x = -0.96 - scrollState.spread * 0.65;
+        rightArm.position.x = 0.96 + scrollState.spread * 0.65;
+        leftArm.rotation.z = 0.08 + Math.sin(t * 1.4) * 0.08 + scrollState.spread * 0.25;
+        rightArm.rotation.z = -0.08 - Math.sin(t * 1.4) * 0.08 - scrollState.spread * 0.25;
+        leftArm.rotation.x = Math.cos(t * 1.1) * 0.12;
+        rightArm.rotation.x = -Math.cos(t * 1.1) * 0.12;
 
-        ribbons.forEach((r, idx) => {
-          r.rotation.z = t * (0.22 + idx * 0.08) * (idx % 2 === 0 ? 1 : -1);
-          const rScale = 1 + scrollState.spread * 0.25;
-          r.scale.set(rScale, rScale, rScale);
-        });
+        // Chest ring pulse
+        chestRing.rotation.z = t * 0.9;
 
-        glassPieces.forEach((g, idx) => {
-          g.rotation.x = t * 0.35 + idx;
-          g.rotation.y = t * 0.28;
-        });
+        // Portal ring choreography
+        portalRing.scale.setScalar(scrollState.ringScale);
+        portalRing.rotation.y = t * 0.28;
+        portalRing.rotation.x = Math.sin(t * 0.45) * 0.22;
 
-        orangeRing.scale.setScalar(scrollState.ringScale);
-        orangeRing.rotation.x = Math.sin(t * 0.4) * 0.25;
-        orangeRing.rotation.y = t * 0.22;
-
-        outerHalo.scale.setScalar(scrollState.ringScale * 1.06);
-        outerHalo.rotation.z = -t * 0.18;
+        outerHalo.scale.setScalar(scrollState.ringScale * 1.07);
+        outerHalo.rotation.z = -t * 0.2;
 
         fragments.forEach((f) => {
           const a = t * f.speed + f.angle;
-          const rad = f.radius + scrollState.spread * 0.55;
-          f.mesh.position.set(Math.cos(a) * rad, f.yOff + Math.sin(t + f.angle) * 0.25, Math.sin(a) * rad * 0.65);
-          f.mesh.rotation.x = t * 0.9;
-          f.mesh.rotation.y = t * 0.7;
+          const rad = f.radius + scrollState.spread * 0.5;
+          f.mesh.position.set(
+            Math.cos(a) * rad,
+            f.yOff + Math.sin(t + f.angle) * 0.22,
+            Math.sin(a) * rad * 0.6
+          );
+          f.mesh.rotation.x = t * 0.8;
+          f.mesh.rotation.y = t * 0.6;
         });
 
-        // Update network lines between monoliths
         lineMat.opacity = scrollState.networkOpacity;
         if (scrollState.networkOpacity > 0.02) {
           const posAttr = lineGeo.getAttribute('position') as THREE.BufferAttribute;
           let ptr = 0;
-          for (let i = 0; i < monoliths.length; i++) {
-            const a = monoliths[i].mesh.position;
-            const b = monoliths[(i + 1) % monoliths.length].mesh.position;
-            const c = monoliths[(i + 2) % monoliths.length].mesh.position;
+          for (let i = 0; i < partsToConnect.length; i++) {
+            const a = partsToConnect[i].position;
+            const b = partsToConnect[(i + 1) % partsToConnect.length].position;
             posAttr.setXYZ(ptr++, a.x, a.y, a.z);
             posAttr.setXYZ(ptr++, b.x, b.y, b.z);
-            posAttr.setXYZ(ptr++, a.x, a.y, a.z);
-            posAttr.setXYZ(ptr++, c.x, c.y, c.z);
           }
           posAttr.needsUpdate = true;
         }
@@ -343,20 +414,7 @@ export const KineticCoreStage = () => {
       st.kill();
       window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('resize', onResize);
-      monolithGeo.dispose();
-      chromeMat.dispose();
-      ribbonGeo.dispose();
-      silverMat.dispose();
-      glassGeo.dispose();
-      glassMat.dispose();
-      orangeRingGeo.dispose();
-      orangeRingMat.dispose();
-      outerHaloGeo.dispose();
-      outerHaloMat.dispose();
-      fragGeo.dispose();
-      fragMat.dispose();
-      lineGeo.dispose();
-      lineMat.dispose();
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -378,4 +436,3 @@ export const KineticCoreStage = () => {
     />
   );
 };
-

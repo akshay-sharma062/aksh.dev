@@ -168,7 +168,7 @@ export const Hero = () => {
       >
         <div>
           <div style={{ font: '700 14px var(--serif)', letterSpacing: '0.02em', color: 'var(--ice)' }}>
-            AKSHAY SHARMA <span style={{ color: 'var(--accent)' }}>// AKSH.DEV</span>
+            AKSHAY SHARMA <span style={{ color: 'var(--accent)' }}>{'// AKSH.DEV'}</span>
           </div>
           <div style={{ font: '400 11px var(--mono)', color: 'var(--slate)', marginTop: 4 }}>
             Creative Developer / Full Stack Engineer / Automation Specialist

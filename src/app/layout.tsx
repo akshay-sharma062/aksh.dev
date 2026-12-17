@@ -32,12 +32,18 @@ export const metadata: Metadata = {
   title: 'Akshay Sharma — AKSH.DEV | Full Stack, 3D Web & Automation Engineer',
   description:
     'Portfolio of Akshay Sharma, a Full Stack Developer and Automation Engineer in Jaipur, India crafting immersive 3D web experiences, Shopify storefronts, and intelligent workflows.',
+  icons: {
+    icon: '/brand/aksh-logo.jpg',
+    shortcut: '/brand/aksh-logo.jpg',
+    apple: '/brand/aksh-logo.jpg',
+  },
   openGraph: {
     title: 'Akshay Sharma — AKSH.DEV | Digital Experience & Automation Studio',
     description:
       'Full Stack Developer & Automation Engineer building immersive 3D web experiences, scalable apps, and automated workflows.',
     url: siteUrl,
     siteName: 'AKSH.DEV',
+    images: [{ url: '/brand/aksh-logo.jpg', width: 1024, height: 1024, alt: 'AKSH.DEV Logo' }],
     locale: 'en_US',
     type: 'website',
   },
@@ -46,6 +52,7 @@ export const metadata: Metadata = {
     title: 'Akshay Sharma — AKSH.DEV',
     description:
       'Full Stack Developer, Creative 3D Web Engineer & Automation Builder from Jaipur, India.',
+    images: ['/brand/aksh-logo.jpg'],
   },
   robots: 'index, follow',
 };

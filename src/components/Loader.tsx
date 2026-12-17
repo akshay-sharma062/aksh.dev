@@ -1,41 +1,34 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
-import { BrandLogo } from '@/components/BrandLogo';
-
-const BOOT_LINES = [
-  'initializing aksh.dev 3d studio',
-  'loading live production projects',
-  'connecting automation lab telemetry',
-  'calibrating dark & light theme engine',
-  'experience ready',
-];
 
 interface LoaderProps {
   onComplete: () => void;
 }
 
 export const Loader = ({ onComplete }: LoaderProps) => {
-  const [pct, setPct] = useState(0);
-  const [visibleLines, setVisibleLines] = useState<number>(0);
-
   useEffect(() => {
     if (prefersReducedMotion()) {
       onComplete();
       return;
     }
 
-    const lineTimers = BOOT_LINES.map((_, idx) =>
-      setTimeout(() => setVisibleLines(idx + 1), idx * 165)
-    );
+    const tl = gsap.timeline();
 
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress = Math.min(100, progress + 5);
-      setPct(progress);
-      if (progress === 100) clearInterval(interval);
-    }, 42);
+    // GIF-like looping kinetic logo motion
+    tl.fromTo(
+      '.loader-logo-wrap',
+      { scale: 0.72, opacity: 0, rotateY: -35 },
+      { scale: 1, opacity: 1, rotateY: 0, duration: 0.55, ease: 'back.out(1.6)' }
+    ).to('.loader-logo-img', {
+      scale: 1.08,
+      rotateZ: 4,
+      duration: 0.28,
+      yoyo: true,
+      repeat: 3,
+      ease: 'power2.inOut',
+    });
 
     const exitTimer = setTimeout(() => {
       gsap.to('#loader-overlay', {
@@ -44,11 +37,10 @@ export const Loader = ({ onComplete }: LoaderProps) => {
         ease: 'power4.inOut',
         onComplete: () => onComplete(),
       });
-    }, 1200);
+    }, 1450);
 
     return () => {
-      lineTimers.forEach(clearTimeout);
-      clearInterval(interval);
+      tl.kill();
       clearTimeout(exitTimer);
     };
   }, [onComplete]);
@@ -56,66 +48,80 @@ export const Loader = ({ onComplete }: LoaderProps) => {
   return (
     <div
       id="loader-overlay"
+      aria-label="Loading AKSH.DEV"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 10050,
         background: '#050505',
-        color: '#F5F1EB',
         display: 'grid',
         placeItems: 'center',
       }}
     >
-      <div style={{ width: 'min(680px, 86vw)' }}>
+      <div
+        className="loader-logo-wrap"
+        style={{
+          position: 'relative',
+          width: 176,
+          height: 176,
+          display: 'grid',
+          placeItems: 'center',
+          perspective: 900,
+        }}
+      >
+        {/* Outer rotating orange energy ring */}
         <div
+          aria-hidden="true"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            font: '10px var(--mono)',
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
-            color: '#A5A5A5',
-            marginBottom: 24,
+            position: 'absolute',
+            inset: -14,
+            borderRadius: '50%',
+            border: '2px solid transparent',
+            borderTopColor: '#FF4D1C',
+            borderRightColor: '#FF6A32',
+            animation: 'loaderSpin 1.1s linear infinite',
+            boxShadow: '0 0 32px rgba(255, 77, 28, 0.45)',
           }}
-        >
-          <BrandLogo size={38} showText />
-          <span style={{ color: '#FF4D1C' }}>{String(pct).padStart(2, '0')}%</span>
-        </div>
-
+        />
+        {/* Inner counter-rotating dashed ring */}
         <div
+          aria-hidden="true"
           style={{
-            font: '700 clamp(2.3rem, 6.5vw, 5rem)/0.9 var(--serif)',
-            letterSpacing: '-0.06em',
-            textTransform: 'uppercase',
-            marginBottom: 26,
+            position: 'absolute',
+            inset: -4,
+            borderRadius: '50%',
+            border: '1px dashed rgba(255, 106, 50, 0.55)',
+            animation: 'loaderSpinReverse 1.8s linear infinite',
           }}
-        >
-          Building <span style={{ color: '#FF4D1C', fontStyle: 'italic' }}>digital</span>
-          <br />
-          experiences.
-        </div>
-
-        <div style={{ font: '11px/2 var(--mono)', color: '#A5A5A5', minHeight: 112 }}>
-          {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
-            <div key={line}>
-              <span style={{ color: i === BOOT_LINES.length - 1 ? '#FF4D1C' : '#FF6A32' }}>→ </span>
-              {line}
-            </div>
-          ))}
-        </div>
-
-        <div style={{ height: 2, background: 'rgba(245,241,235,0.12)', overflow: 'hidden', marginTop: 14 }}>
-          <div
-            style={{
-              width: `${pct}%`,
-              height: '100%',
-              background: 'linear-gradient(90deg, #FF4D1C, #FF6A32)',
-              transition: 'width 0.08s linear',
-            }}
-          />
-        </div>
+        />
+        {/* Official Logo Only */}
+        <img
+          src="/brand/aksh-logo.jpg"
+          alt="AKSH.DEV"
+          width={156}
+          height={156}
+          className="loader-logo-img"
+          style={{
+            width: 156,
+            height: 156,
+            borderRadius: '50%',
+            objectFit: 'cover',
+            display: 'block',
+            boxShadow: '0 0 50px rgba(255, 77, 28, 0.38)',
+          }}
+        />
       </div>
+
+      <style>{`
+        @keyframes loaderSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes loaderSpinReverse {
+          from { transform: rotate(360deg); }
+          to { transform: rotate(0deg); }
+        }
+      `}</style>
     </div>
   );
 };
