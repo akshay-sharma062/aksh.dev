@@ -8,7 +8,7 @@ import { prefersReducedMotion } from '@/lib/motion';
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
 const VERIFIED_STATS = [
-  { value: 12, suffix: '', label: 'Projects & Systems Built' },
+  { value: 4, suffix: '', label: 'Live Deployed Projects' },
   { value: 13, suffix: '+', label: 'Client Accounts Automated' },
   { value: 3, suffix: '', label: 'Industry Roles' },
 ];
